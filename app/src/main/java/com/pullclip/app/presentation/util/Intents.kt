@@ -6,6 +6,7 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.core.net.toUri
 import com.pullclip.app.R
+import com.pullclip.app.domain.model.AppRelease
 import com.pullclip.app.domain.model.Download
 
 fun Context.shareDownload(download: Download) {
@@ -36,6 +37,10 @@ fun Context.openBrowser() {
         startSafely(Intent(Intent.ACTION_VIEW, "https://".toUri()))
     }
 }
+
+/** Opens a new PullClip's APK in the browser (or its release page); Android installs it from there. */
+fun Context.openRelease(release: AppRelease) =
+    startSafely(Intent(Intent.ACTION_VIEW, (release.downloadUrl ?: release.pageUrl).toUri()))
 
 private fun Context.startSafely(intent: Intent) {
     try {

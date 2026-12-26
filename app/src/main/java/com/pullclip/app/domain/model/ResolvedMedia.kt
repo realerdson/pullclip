@@ -18,4 +18,12 @@ data class ResolvedMedia(
     val originIndex: Int = 0,
     /** Request headers the site requires for [url] (user agent, cookies…). */
     val headers: Map<String, String> = emptyMap(),
+    /** The choices the file was found with; finding it again later uses the same. */
+    val options: DownloadOptions = DownloadOptions(),
+    /**
+     * Set when there is no single file to fetch (picture and sound to join, a stream, or sound to
+     * take out of a video): the extractor then downloads item [extractorItem] (from 1) of
+     * [originUrl] itself, and [url] is only the page.
+     */
+    val extractorItem: Int? = null,
 )

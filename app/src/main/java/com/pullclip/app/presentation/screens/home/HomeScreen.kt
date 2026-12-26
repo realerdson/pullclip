@@ -32,6 +32,8 @@ import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Downloading
 import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.VideoLibrary
@@ -41,6 +43,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -100,7 +105,6 @@ fun HomeScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val windowInfo = LocalWindowInfo.current
-    var sheet by rememberSaveable { mutableStateOf<Sheet?>(null) }
     var askedForNotifications by rememberSaveable { mutableStateOf(false) }
 
     val downloadAgainLabel = stringResource(R.string.download_again)
@@ -155,14 +159,45 @@ fun HomeScreen(
         }
     }
 
-    val actions = DownloadActions(
-        onOpen = { onOpenDownload(it.id) },
-        onCancel = { viewModel.onCancel(it.id) },
-        onRetry = { viewModel.onRetry(it.id) },
-        onPause = { viewModel.onPause(it.id) },
-        onResume = { viewModel.onResume(it.id) },
-        onDelete = { viewModel.onDelete(it.id) },
+    HomeContent(
+        state = state,
+        onOpenSettings = onOpenSettings,
+        onOpenDownloads = onOpenDownloads,
+        onLinkChange = viewModel::onLinkChange,
+        onClearLink = viewModel::onClearLink,
+        onPaste = viewModel::onPasteClick,
+        onDownload = onDownload,
+        onAudioOnlyChange = viewModel::onAudioOnlyChange,
+        onUseSuggestion = viewModel::onUseSuggestion,
+        onDismissSuggestion = viewModel::onDismissSuggestion,
+        actions = DownloadActions(
+            onOpen = { onOpenDownload(it.id) },
+            onCancel = { viewModel.onCancel(it.id) },
+            onRetry = { viewModel.onRetry(it.id) },
+            onPause = { viewModel.onPause(it.id) },
+            onResume = { viewModel.onResume(it.id) },
+            onDelete = { viewModel.onDelete(it.id) },
+        ),
     )
+}
+
+/** Everything Home shows, from [state] alone: no ViewModel, so tests can drive it. */
+@Composable
+fun HomeContent(
+    state: HomeUiState,
+    onOpenSettings: () -> Unit,
+    onOpenDownloads: () -> Unit,
+    onLinkChange: (String) -> Unit,
+    onClearLink: () -> Unit,
+    onPaste: () -> Unit,
+    onDownload: () -> Unit,
+    onAudioOnlyChange: (Boolean) -> Unit,
+    onUseSuggestion: () -> Unit,
+    onDismissSuggestion: () -> Unit,
+    actions: DownloadActions,
+) {
+    val context = LocalContext.current
+    var sheet by rememberSaveable { mutableStateOf<Sheet?>(null) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -175,8 +210,8 @@ fun HomeScreen(
             AnimatedVisibility(visible = state.clipboardSuggestion != null) {
                 ClipboardSuggestion(
                     link = state.clipboardSuggestion.orEmpty(),
-                    onUse = viewModel::onUseSuggestion,
-                    onDismiss = viewModel::onDismissSuggestion,
+                    onUse = onUseSuggestion,
+                    onDismiss = onDismissSuggestion,
                 )
             }
         }
@@ -184,16 +219,18 @@ fun HomeScreen(
         item {
             LinkInput(
                 value = state.linkInput,
-                onValueChange = viewModel::onLinkChange,
-                onClear = viewModel::onClearLink,
+                onValueChange = onLinkChange,
+                onClear = onClearLink,
                 onGo = onDownload,
             )
         }
 
+        item { ModeChoice(audioOnly = state.audioOnly, onChange = onAudioOnlyChange) }
+
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(
-                    onClick = viewModel::onPasteClick,
+                    onClick = onPaste,
                     modifier = Modifier.weight(1f).height(48.dp),
                     shape = MaterialTheme.shapes.medium,
                 ) {
@@ -307,6 +344,27 @@ private fun LinkInput(value: String, onValueChange: (String) -> Unit, onClear: (
             unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
         ),
     )
+}
+
+/** Video or just the sound: applies to links to sites (TikTok, YouTube…), not to direct files. */
+@Composable
+private fun ModeChoice(audioOnly: Boolean, onChange: (Boolean) -> Unit) {
+    val modes = listOf(
+        Triple(false, Icons.Rounded.Movie, R.string.mode_video),
+        Triple(true, Icons.Rounded.MusicNote, R.string.mode_audio),
+    )
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        modes.forEachIndexed { index, (value, icon, label) ->
+            SegmentedButton(
+                selected = audioOnly == value,
+                onClick = { onChange(value) },
+                shape = SegmentedButtonDefaults.itemShape(index, modes.size),
+                icon = { SegmentedButtonDefaults.Icon(active = audioOnly == value) { Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp)) } },
+            ) {
+                Text(stringResource(label))
+            }
+        }
+    }
 }
 
 @Composable

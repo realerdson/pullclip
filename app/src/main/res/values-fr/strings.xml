@@ -58,7 +58,7 @@
     <string name="back">Retour</string>
     <string name="more_options">Plus d\'options</string>
     <string name="no_app_found">Aucune application de cet appareil ne peut ouvrir ce fichier.</string>
-    <string name="delete_title">Supprimer ce téléchargement ?</string>
+    <string name="delete_title">Supprimer ce téléchargement\u00A0?</string>
     <string name="delete_body">Le fichier est supprimé de votre téléphone et de cette liste.</string>
 
     <string name="notification_channel_downloads">Téléchargements</string>
@@ -66,12 +66,12 @@
     <string name="howto_1_title">1. Copiez un lien</string>
     <string name="howto_1_body">Copiez le lien d\'une vidéo ou d\'une publication (TikTok, Instagram, YouTube et bien d\'autres) ou d\'un fichier multimédia, depuis votre navigateur ou n\'importe quelle application.</string>
     <string name="howto_2_title">2. Collez-le ici, ou partagez-le</string>
-    <string name="howto_2_body">Revenez dans PullClip et appuyez sur Coller le lien. Ou évitez la copie : utilisez le menu Partager de votre navigateur et choisissez PullClip.</string>
+    <string name="howto_2_body">Revenez dans PullClip et appuyez sur Coller le lien. Ou évitez la copie\u00A0: utilisez le menu Partager de votre navigateur et choisissez PullClip.</string>
     <string name="howto_3_title">3. Appuyez sur Télécharger</string>
     <string name="howto_3_body">Le téléchargement continue en arrière-plan avec une notification. Une fois terminé, vous pouvez le lire ici ou le retrouver dans votre galerie ou votre application de musique.</string>
 
-    <string name="howto_4_title">Plus rapide : la vignette Réglages rapides</string>
-    <string name="howto_4_body">Ajoutez la vignette « Télécharger le lien » aux Réglages rapides. Après avoir copié un lien, déroulez le volet et appuyez sur la vignette : le téléchargement démarre sans ouvrir l\'application.</string>
+    <string name="howto_4_title">Plus rapide\u00A0: la vignette Réglages rapides</string>
+    <string name="howto_4_body">Ajoutez la vignette «\u00A0Télécharger le lien\u00A0» aux Réglages rapides. Après avoir copié un lien, déroulez le volet et appuyez sur la vignette\u00A0: le téléchargement démarre sans ouvrir l\'application.</string>
     <string name="add_tile">Ajouter la vignette</string>
 
     <string name="tile_label">Télécharger le lien</string>
@@ -79,18 +79,18 @@
     <string name="tile_no_link">Aucun lien dans le presse-papiers. Copiez-en un d\'abord.</string>
     <string name="tile_starting">Téléchargement depuis %1$s…</string>
 
-    <string name="faq_1_q">Quels liens fonctionnent ?</string>
-    <string name="faq_1_a">Les liens qui pointent directement vers un fichier (vidéo, audio, image ou document) fonctionnent tout de suite. TikTok, Instagram, YouTube, X, Reddit et bien d\'autres sites fonctionnent aussi, publications photo comprises : PullClip trouve les fichiers directement sur votre téléphone. Les vidéos YouTube sont en qualité réduite, souvent 360p.</string>
-    <string name="faq_2_q">Où sont enregistrés mes fichiers ?</string>
+    <string name="faq_1_q">Quels liens fonctionnent\u00A0?</string>
+    <string name="faq_1_a">Les liens qui pointent directement vers un fichier (vidéo, audio, image ou document) fonctionnent tout de suite. TikTok, Instagram, YouTube, X, Reddit et bien d\'autres sites fonctionnent aussi, publications photo comprises\u00A0: PullClip trouve les fichiers directement sur votre téléphone. Choisissez Audio seul pour ne garder que le son.</string>
+    <string name="faq_2_q">Où sont enregistrés mes fichiers\u00A0?</string>
     <string name="faq_2_a">Les vidéos vont dans Movies/PullClip, l\'audio dans Music/PullClip, les images dans Pictures/PullClip et tout le reste dans Download/PullClip.</string>
-    <string name="faq_3_q">Pourquoi PullClip ne voit-il pas tout de suite ce que j\'ai copié ?</string>
-    <string name="faq_3_a">Android ne laisse que l\'application affichée à l\'écran lire le presse-papiers. PullClip vérifie quand vous y revenez, et Android peut alors afficher un bref message « collé ».</string>
-    <string name="faq_4_q">Puis-je tout télécharger ?</string>
+    <string name="faq_3_q">Pourquoi PullClip ne voit-il pas tout de suite ce que j\'ai copié\u00A0?</string>
+    <string name="faq_3_a">Android ne laisse que l\'application affichée à l\'écran lire le presse-papiers. PullClip vérifie quand vous y revenez, et Android peut alors afficher un bref message «\u00A0collé\u00A0».</string>
+    <string name="faq_4_q">Puis-je tout télécharger\u00A0?</string>
     <string name="faq_4_a">Ne téléchargez que des contenus qui vous appartiennent ou que vous avez le droit d\'enregistrer. Les conditions de nombreux sites interdisent de télécharger leurs vidéos.</string>
 
     <string name="shared_text_no_link">Le texte partagé ne contient aucun lien.</string>
     <string name="clipboard_no_link">Il n\'y a aucun lien dans le presse-papiers.</string>
-    <string name="percent">%1$d %%</string>
+    <string name="percent">%1$d\u00A0%%</string>
 
     <string name="error_invalid_link">Cela ne ressemble pas à un lien web.</string>
     <string name="error_not_media">Ce lien ouvre une page web (%1$s), pas un fichier multimédia. Utilisez un lien direct vers le fichier.</string>
@@ -98,7 +98,7 @@
     <string name="error_http">Le serveur a répondu par une erreur (%1$d).</string>
     <string name="error_already_downloading">Ce lien est déjà en cours de téléchargement.</string>
     <string name="error_already_downloaded">Vous avez déjà téléchargé ce fichier.</string>
-    <string name="error_not_enough_space">Espace insuffisant : ce fichier nécessite %1$s et il reste %2$s.</string>
+    <string name="error_not_enough_space">Espace insuffisant\u00A0: ce fichier nécessite %1$s et il reste %2$s.</string>
     <string name="error_start_failed">Impossible de démarrer le téléchargement.</string>
 
     <string name="note_server_busy">Serveur occupé. Nouvelle tentative…</string>
@@ -118,7 +118,7 @@
     <string name="extract_rate_limited">Le site limite les requêtes en ce moment. Réessayez dans quelques minutes.</string>
     <string name="extract_no_file">Cette publication ne contient rien que PullClip puisse enregistrer. Les diffusions en direct ne sont pas prises en charge.</string>
     <string name="extract_unsupported">PullClip ne peut pas télécharger depuis ce lien.</string>
-    <string name="extract_other">Impossible de récupérer la vidéo de ce lien. Les sites changent souvent : mettre à jour yt-dlp dans les Paramètres règle généralement le problème.</string>
+    <string name="extract_other">Impossible de récupérer la vidéo de ce lien. Les sites changent souvent\u00A0: mettre à jour yt-dlp dans les Paramètres règle généralement le problème.</string>
     <string name="open_settings">Paramètres</string>
     <plurals name="downloads_started">
         <item quantity="one">%d téléchargement lancé</item>
@@ -136,5 +136,23 @@
     <string name="settings_updated">Mis à jour vers la version %1$s.</string>
     <string name="settings_up_to_date">Déjà à jour (%1$s).</string>
     <string name="settings_update_failed">Échec de la mise à jour. Vérifiez votre connexion Internet et réessayez.</string>
-    <string name="settings_privacy">Les liens sont lus sur ce téléphone et envoyés uniquement au site auquel ils appartiennent. Les vidéos YouTube sont dans la meilleure qualité disponible en un seul fichier, souvent 360p.</string>
+    <string name="settings_privacy">Les liens sont lus sur ce téléphone et envoyés uniquement au site auquel ils appartiennent.</string>
+
+    <!-- Video or audio, quality, and app updates -->
+    <string name="mode_video">Vidéo</string>
+    <string name="mode_audio">Audio seul</string>
+    <string name="settings_quality_title">Qualité vidéo</string>
+    <string name="settings_high_quality">Haute qualité (jusqu\'à 1080p)</string>
+    <string name="settings_high_quality_body">YouTube et quelques autres sites séparent l\'image et le son. PullClip les assemble sur le téléphone, ce qui prend un peu plus de temps. Désactivé\u00A0: un seul fichier tout prêt, plus léger mais souvent en 360p seulement sur YouTube.</string>
+    <string name="settings_app_title">Mises à jour de l\'application</string>
+    <string name="settings_app_body">PullClip ne vient pas d\'une boutique d\'applications\u00A0: il cherche donc lui-même les nouvelles versions une fois par semaine et vous prévient. Les installer reste votre choix.</string>
+    <string name="settings_app_version">PullClip %1$s</string>
+    <string name="settings_app_check">Rechercher des mises à jour</string>
+    <string name="settings_app_latest">Vous avez la dernière version.</string>
+    <string name="settings_app_available">PullClip %1$s est disponible.</string>
+    <string name="settings_app_download">Télécharger PullClip %1$s</string>
+    <string name="settings_app_check_failed">Impossible de vérifier. Vérifiez votre connexion Internet et réessayez.</string>
+    <string name="notification_channel_updates">Mises à jour de l\'application</string>
+    <string name="update_notification_title">PullClip %1$s est disponible</string>
+    <string name="update_notification_text">Appuyez pour le télécharger.</string>
 </resources>

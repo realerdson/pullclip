@@ -80,7 +80,7 @@
     <string name="tile_starting">Baixando de %1$s…</string>
 
     <string name="faq_1_q">Quais links funcionam?</string>
-    <string name="faq_1_a">Links que apontam direto para um arquivo (vídeo, áudio, imagem ou documento) funcionam na hora. TikTok, Instagram, YouTube, X, Reddit e muitos outros sites também funcionam, incluindo posts de fotos: o PullClip encontra os arquivos no próprio celular. Os vídeos do YouTube vêm em qualidade menor, muitas vezes 360p.</string>
+    <string name="faq_1_a">Links que apontam direto para um arquivo (vídeo, áudio, imagem ou documento) funcionam na hora. TikTok, Instagram, YouTube, X, Reddit e muitos outros sites também funcionam, incluindo posts de fotos: o PullClip encontra os arquivos no próprio celular. Escolha Só áudio para ficar apenas com o som.</string>
     <string name="faq_2_q">Onde meus arquivos são salvos?</string>
     <string name="faq_2_a">Vídeos vão para Movies/PullClip, áudio para Music/PullClip, imagens para Pictures/PullClip e todo o resto para Download/PullClip.</string>
     <string name="faq_3_q">Por que o PullClip não vê na hora o que eu copiei?</string>
@@ -136,5 +136,23 @@
     <string name="settings_updated">Atualizado para %1$s.</string>
     <string name="settings_up_to_date">Já está atualizado (%1$s).</string>
     <string name="settings_update_failed">Não foi possível atualizar. Verifique sua conexão com a internet e tente de novo.</string>
-    <string name="settings_privacy">Os links são lidos neste celular e enviados apenas ao site a que pertencem. Os vídeos do YouTube vêm na melhor qualidade disponível em um único arquivo, muitas vezes 360p.</string>
+    <string name="settings_privacy">Os links são lidos neste celular e enviados apenas ao site a que pertencem.</string>
+
+    <!-- Video or audio, quality, and app updates -->
+    <string name="mode_video">Vídeo</string>
+    <string name="mode_audio">Só áudio</string>
+    <string name="settings_quality_title">Qualidade do vídeo</string>
+    <string name="settings_high_quality">Alta qualidade (até 1080p)</string>
+    <string name="settings_high_quality_body">O YouTube e alguns outros sites guardam a imagem e o som separados. O PullClip junta os dois no celular, o que leva um pouco mais de tempo. Desativado: um único arquivo pronto, menor, mas muitas vezes só em 360p no YouTube.</string>
+    <string name="settings_app_title">Atualizações do app</string>
+    <string name="settings_app_body">O PullClip não vem de uma loja de apps, então ele mesmo procura novas versões uma vez por semana e avisa você. Instalar fica a seu critério.</string>
+    <string name="settings_app_version">PullClip %1$s</string>
+    <string name="settings_app_check">Procurar atualizações</string>
+    <string name="settings_app_latest">Você tem a versão mais recente.</string>
+    <string name="settings_app_available">O PullClip %1$s está disponível.</string>
+    <string name="settings_app_download">Baixar o PullClip %1$s</string>
+    <string name="settings_app_check_failed">Não foi possível verificar. Verifique sua conexão com a internet e tente de novo.</string>
+    <string name="notification_channel_updates">Atualizações do app</string>
+    <string name="update_notification_title">O PullClip %1$s está disponível</string>
+    <string name="update_notification_text">Toque para baixar.</string>
 </resources>

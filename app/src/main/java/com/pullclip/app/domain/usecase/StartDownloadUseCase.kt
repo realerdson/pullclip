@@ -2,6 +2,7 @@ package com.pullclip.app.domain.usecase
 
 import com.pullclip.app.domain.model.DownloadError
 import com.pullclip.app.domain.model.DownloadStatus
+import com.pullclip.app.domain.repository.DownloadPreferences
 import com.pullclip.app.domain.repository.DownloadRepository
 import com.pullclip.app.domain.repository.LinkResolver
 import com.pullclip.app.domain.repository.StorageSpace
@@ -23,21 +24,24 @@ class StartDownloadUseCase @Inject constructor(
     private val resolver: LinkResolver,
     private val repository: DownloadRepository,
     private val storage: StorageSpace,
+    private val preferences: DownloadPreferences,
 ) {
     /**
-     * Validates, inspects and queues the link. Refuses a link that is already downloading or
-     * downloaded (unless [allowDuplicate]), resumes it if it was paused, and refuses files that
-     * won't fit in the free space.
+     * Validates, inspects and queues the link with the user's current choices (video or audio
+     * only, quality). Refuses a link that is already downloading or downloaded that way (unless
+     * [allowDuplicate]), resumes it if it was paused, and refuses files that won't fit in the
+     * free space.
      */
     suspend operator fun invoke(input: String, allowDuplicate: Boolean = false): Result<StartResult> {
         val url = LinkParser.extractUrl(input) ?: return Result.failure(DownloadError.InvalidLink())
+        val options = preferences.options.value
         return try {
             // Check the link as given first: no network needed when it's an obvious repeat.
-            if (!allowDuplicate) duplicateOf(listOf(url))?.let { return it }
-            val files = resolver.resolve(url)
+            if (!allowDuplicate) duplicateOf(listOf(url), options.audioOnly)?.let { return it }
+            val files = resolver.resolve(url, options)
             // Redirects can lead to a URL we already know under another name.
             val others = files.map { it.url }.filter { it != url }
-            if (!allowDuplicate && others.isNotEmpty()) duplicateOf(others)?.let { return it }
+            if (!allowDuplicate && others.isNotEmpty()) duplicateOf(others, options.audioOnly)?.let { return it }
 
             val knownSize = files.sumOf { it.sizeBytes.coerceAtLeast(0) }
             if (knownSize > 0) {
@@ -55,8 +59,8 @@ class StartDownloadUseCase @Inject constructor(
         }
     }
 
-    private suspend fun duplicateOf(urls: List<String>): Result<StartResult>? {
-        val existing = repository.findExisting(urls) ?: return null
+    private suspend fun duplicateOf(urls: List<String>, audioOnly: Boolean): Result<StartResult>? {
+        val existing = repository.findExisting(urls, audioOnly) ?: return null
         return when (existing.status) {
             DownloadStatus.PAUSED -> {
                 repository.resume(existing.id)

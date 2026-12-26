@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.pullclip.app.domain.model.Download
 import com.pullclip.app.domain.model.DownloadError
 import com.pullclip.app.domain.model.ExtractFailure
+import com.pullclip.app.domain.repository.DownloadPreferences
 import com.pullclip.app.domain.usecase.CancelDownloadUseCase
 import com.pullclip.app.domain.usecase.DeleteDownloadUseCase
 import com.pullclip.app.domain.usecase.DetectClipboardLinkUseCase
@@ -41,6 +42,8 @@ data class HomeUiState(
     val clipboardSuggestion: String? = null,
     val recent: List<Download> = emptyList(),
     val isLoadingRecent: Boolean = true,
+    /** Video, or just the sound, for links to sites; remembered between starts. */
+    val audioOnly: Boolean = false,
 ) {
     val canSubmit: Boolean get() = linkInput.isNotBlank() && !isSubmitting
 }
@@ -74,21 +77,23 @@ class HomeViewModel @Inject constructor(
     private val resumeDownload: ResumeDownloadUseCase,
     private val deleteDownload: DeleteDownloadUseCase,
     private val incomingLinks: IncomingLinks,
+    private val preferences: DownloadPreferences,
 ) : ViewModel() {
 
     private val form = MutableStateFlow(FormState())
     private val eventChannel = Channel<HomeEvent>(Channel.BUFFERED)
     val events: Flow<HomeEvent> = eventChannel.receiveAsFlow()
 
-    val state: StateFlow<HomeUiState> = combine(form, observeRecentDownloads()) { f, recent ->
+    val state: StateFlow<HomeUiState> = combine(form, observeRecentDownloads(), preferences.options) { f, recent, options ->
         HomeUiState(
             linkInput = f.linkInput,
             isSubmitting = f.isSubmitting,
             clipboardSuggestion = f.clipboardSuggestion,
             recent = recent,
             isLoadingRecent = false,
+            audioOnly = options.audioOnly,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState(audioOnly = preferences.options.value.audioOnly))
 
     init {
         viewModelScope.launch {
@@ -107,6 +112,8 @@ class HomeViewModel @Inject constructor(
     fun onLinkChange(value: String) = form.update { it.copy(linkInput = value) }
 
     fun onClearLink() = form.update { it.copy(linkInput = "") }
+
+    fun onAudioOnlyChange(value: Boolean) = preferences.setAudioOnly(value)
 
     fun onPasteClick() {
         val link = getClipboardLink()

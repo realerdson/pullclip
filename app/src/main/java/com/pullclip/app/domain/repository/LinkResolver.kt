@@ -1,5 +1,6 @@
 package com.pullclip.app.domain.repository
 
+import com.pullclip.app.domain.model.DownloadOptions
 import com.pullclip.app.domain.model.ResolvedMedia
 
 /**
@@ -8,5 +9,5 @@ import com.pullclip.app.domain.model.ResolvedMedia
  */
 interface LinkResolver {
     /** Never empty. @throws com.pullclip.app.domain.model.DownloadError */
-    suspend fun resolve(url: String): List<ResolvedMedia>
+    suspend fun resolve(url: String, options: DownloadOptions = DownloadOptions()): List<ResolvedMedia>
 }

@@ -2,9 +2,11 @@ package com.pullclip.app.domain
 
 import com.pullclip.app.domain.model.Download
 import com.pullclip.app.domain.model.DownloadError
+import com.pullclip.app.domain.model.DownloadOptions
 import com.pullclip.app.domain.model.DownloadStatus
 import com.pullclip.app.domain.model.MediaKind
 import com.pullclip.app.domain.model.ResolvedMedia
+import com.pullclip.app.domain.repository.DownloadPreferences
 import com.pullclip.app.domain.repository.DownloadRepository
 import com.pullclip.app.domain.repository.LinkResolver
 import com.pullclip.app.domain.repository.StorageSpace
@@ -12,6 +14,8 @@ import com.pullclip.app.domain.usecase.StartDownloadUseCase
 import com.pullclip.app.domain.usecase.StartDownloadUseCase.Companion.RESERVE_BYTES
 import com.pullclip.app.domain.usecase.StartResult
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -22,9 +26,21 @@ class StartDownloadUseCaseTest {
     private val media = ResolvedMedia("https://x.io/a.mp4", "a.mp4", "a", "video/mp4", MediaKind.VIDEO, 10)
 
     private var resolved = 0
+    private var resolvedWith: DownloadOptions? = null
     private fun resolver(block: () -> List<ResolvedMedia>) = object : LinkResolver {
-        override suspend fun resolve(url: String): List<ResolvedMedia> { resolved++; return block() }
+        override suspend fun resolve(url: String, options: DownloadOptions): List<ResolvedMedia> {
+            resolved++
+            resolvedWith = options
+            return block()
+        }
     }
+
+    private class FakePreferences(initial: DownloadOptions = DownloadOptions()) : DownloadPreferences {
+        override val options = MutableStateFlow(initial)
+        override fun setAudioOnly(value: Boolean) { options.value = options.value.copy(audioOnly = value) }
+        override fun setHighQuality(value: Boolean) { options.value = options.value.copy(highQuality = value) }
+    }
+    private val preferences = FakePreferences()
 
     private fun space(bytes: Long) = object : StorageSpace {
         override fun availableBytes() = bytes
@@ -35,7 +51,11 @@ class StartDownloadUseCaseTest {
         val resumed = mutableListOf<Long>()
         override fun observeDownloads(): Flow<List<Download>> = emptyFlow()
         override fun observeDownload(id: Long): Flow<Download?> = emptyFlow()
-        override suspend fun findExisting(urls: Collection<String>) = existing.firstOrNull { it.sourceUrl in urls }
+        var askedAudioOnly: Boolean? = null
+        override suspend fun findExisting(urls: Collection<String>, audioOnly: Boolean): Download? {
+            askedAudioOnly = audioOnly
+            return existing.firstOrNull { it.sourceUrl in urls }
+        }
         override suspend fun enqueue(media: ResolvedMedia): Long { enqueued += media; return 42 }
         override suspend fun cancel(id: Long) = Unit
         override suspend fun retry(id: Long) = Unit
@@ -51,7 +71,7 @@ class StartDownloadUseCaseTest {
     )
 
     private fun useCase(repo: FakeRepo, free: Long = Long.MAX_VALUE, resolve: () -> ResolvedMedia = { media }) =
-        StartDownloadUseCase(resolver { listOf(resolve()) }, repo, space(free))
+        StartDownloadUseCase(resolver { listOf(resolve()) }, repo, space(free), preferences)
 
     @Test fun `queues a resolved link`() = runTest {
         val repo = FakeRepo()
@@ -70,12 +90,12 @@ class StartDownloadUseCaseTest {
     @Test fun `queues every file of a carousel and checks their total size`() = runTest {
         val photos = (1..3).map { media.copy(url = "https://cdn.example/$it.jpg", sizeBytes = 100, originUrl = "https://x.io/p", originIndex = it - 1) }
         val repo = FakeRepo()
-        val result = StartDownloadUseCase(resolver { photos }, repo, space(Long.MAX_VALUE))("https://x.io/p")
+        val result = StartDownloadUseCase(resolver { photos }, repo, space(Long.MAX_VALUE), preferences)("https://x.io/p")
         assertEquals(StartResult.Started(42, count = 3), result.getOrThrow())
         assertEquals(photos, repo.enqueued)
 
         val tight = FakeRepo()
-        val full = StartDownloadUseCase(resolver { photos }, tight, space(RESERVE_BYTES + 250))("https://x.io/p")
+        val full = StartDownloadUseCase(resolver { photos }, tight, space(RESERVE_BYTES + 250), preferences)("https://x.io/p")
         assertEquals(300L, (full.exceptionOrNull() as DownloadError.NotEnoughSpace).neededBytes)
         assertTrue(tight.enqueued.isEmpty())
     }
@@ -133,5 +153,15 @@ class StartDownloadUseCaseTest {
     @Test fun `unknown size or unknown free space doesn't block a download`() = runTest {
         assertTrue(useCase(FakeRepo(), free = 0) { media.copy(sizeBytes = -1) }(media.url).isSuccess)
         assertTrue(useCase(FakeRepo(), free = -1)(media.url).isSuccess)
+    }
+
+    @Test fun `finds the file with the user's current choices`() = runTest {
+        preferences.setAudioOnly(true)
+        preferences.setHighQuality(true)
+        val repo = FakeRepo()
+        useCase(repo)(media.url)
+        assertEquals(DownloadOptions(audioOnly = true, highQuality = true), resolvedWith)
+        // A post's sound is a different download from its video.
+        assertEquals(true, repo.askedAudioOnly)
     }
 }

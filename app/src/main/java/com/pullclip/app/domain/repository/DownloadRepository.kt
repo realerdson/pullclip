@@ -11,8 +11,9 @@ interface DownloadRepository {
     /**
      * The newest download of any of [urls] that still counts: unfinished (queued, running or
      * paused), or completed with its file still on the device. Failed and cancelled ones don't.
+     * A post's sound and its video are different downloads: [audioOnly] says which is meant.
      */
-    suspend fun findExisting(urls: Collection<String>): Download?
+    suspend fun findExisting(urls: Collection<String>, audioOnly: Boolean = false): Download?
 
     /** Records the download and schedules it in the background. Returns its id. */
     suspend fun enqueue(media: ResolvedMedia): Long

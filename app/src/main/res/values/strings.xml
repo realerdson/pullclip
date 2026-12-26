@@ -81,7 +81,7 @@
     <string name="tile_starting">Downloading from %1$s…</string>
 
     <string name="faq_1_q">Which links work?</string>
-    <string name="faq_1_a">Links that point straight at a file (video, audio, image or document) work right away. TikTok, Instagram, YouTube, X, Reddit and many other sites work too, photo posts included: PullClip finds the files right on your phone. YouTube videos come in lower quality, often 360p.</string>
+    <string name="faq_1_a">Links that point straight at a file (video, audio, image or document) work right away. TikTok, Instagram, YouTube, X, Reddit and many other sites work too, photo posts included: PullClip finds the files right on your phone. Choose Audio only to keep just the sound.</string>
     <string name="faq_2_q">Where are my files saved?</string>
     <string name="faq_2_a">Videos go to Movies/PullClip, audio to Music/PullClip, images to Pictures/PullClip and everything else to Download/PullClip.</string>
     <string name="faq_3_q">Why doesn\'t PullClip see what I copied right away?</string>
@@ -148,5 +148,23 @@
     <!-- %1$s is a yt-dlp version -->
     <string name="settings_up_to_date">Already up to date (%1$s).</string>
     <string name="settings_update_failed">Couldn\'t update. Check your internet connection and try again.</string>
-    <string name="settings_privacy">Links are read on this phone and sent only to the site they belong to. YouTube videos come in the best quality available as a single file, often 360p.</string>
+    <string name="settings_privacy">Links are read on this phone and sent only to the site they belong to.</string>
+
+    <!-- Video or audio, quality, and app updates -->
+    <string name="mode_video">Video</string>
+    <string name="mode_audio">Audio only</string>
+    <string name="settings_quality_title">Video quality</string>
+    <string name="settings_high_quality">High quality (up to 1080p)</string>
+    <string name="settings_high_quality_body">YouTube and some other sites keep picture and sound apart. PullClip joins them on the phone, which takes a little longer. Off: one ready-made file, smaller but often only 360p on YouTube.</string>
+    <string name="settings_app_title">App updates</string>
+    <string name="settings_app_body">PullClip doesn\'t come from an app store, so it checks for new versions itself once a week and lets you know. Installing one is up to you.</string>
+    <string name="settings_app_version">PullClip %1$s</string>
+    <string name="settings_app_check">Check for updates</string>
+    <string name="settings_app_latest">You have the latest version.</string>
+    <string name="settings_app_available">PullClip %1$s is available.</string>
+    <string name="settings_app_download">Download PullClip %1$s</string>
+    <string name="settings_app_check_failed">Couldn\'t check. Check your internet connection and try again.</string>
+    <string name="notification_channel_updates">App updates</string>
+    <string name="update_notification_title">PullClip %1$s is available</string>
+    <string name="update_notification_text">Tap to download it.</string>
 </resources>

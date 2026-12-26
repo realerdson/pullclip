@@ -15,11 +15,13 @@ import com.pullclip.app.data.api.MediaApi
 import com.pullclip.app.data.db.DownloadDao
 import com.pullclip.app.data.db.DownloadEntity
 import com.pullclip.app.data.db.PullClipDatabase
+import com.pullclip.app.data.storage.ExtractorWorkFiles
 import com.pullclip.app.data.storage.MediaStorage
 import com.pullclip.app.data.worker.FileLink
 import com.pullclip.app.data.worker.PageFileLinks
 import com.pullclip.app.domain.model.DownloadError
 import com.pullclip.app.domain.model.DownloadNote
+import com.pullclip.app.domain.model.DownloadOptions
 import com.pullclip.app.domain.model.ExtractFailure
 import com.pullclip.app.data.worker.DownloadWorker
 import com.pullclip.app.domain.model.DownloadStatus
@@ -33,12 +35,14 @@ import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import retrofit2.Retrofit
+import java.io.File
 
 /**
  * Runs the real [DownloadWorker] against a local test server, with a real (in-memory) database
@@ -58,10 +62,16 @@ class DownloadWorkerTest {
     /** What the extractor knows in these tests: headers found earlier, and what finding again returns. */
     private var knownHeaders: Map<String, Map<String, String>> = emptyMap()
     private var findAgain: suspend (String, Int) -> FileLink = { _, _ -> error("no page link in this test") }
+    /** Stands in for yt-dlp downloading a file itself: gets the page, item, choices and folder. */
+    private var extractorDownload: suspend (String, Int, DownloadOptions, File, (Long?) -> Unit) -> File =
+        { _, _, _, _, _ -> error("yt-dlp isn't used in this test") }
     private val pageLinks = object : PageFileLinks {
         override fun headersFor(url: String) = knownHeaders[url]
-        override suspend fun findAgain(pageUrl: String, index: Int) = findAgain.invoke(pageUrl, index)
+        override suspend fun findAgain(pageUrl: String, index: Int, options: DownloadOptions) = findAgain.invoke(pageUrl, index)
+        override suspend fun download(pageUrl: String, item: Int, options: DownloadOptions, folder: File, onProgress: (Long?) -> Unit) =
+            extractorDownload(pageUrl, item, options, folder, onProgress)
     }
+    private val workFiles = ExtractorWorkFiles(context)
     private val etag = "\"v1\""
 
     @Before fun setUp() {
@@ -81,8 +91,14 @@ class DownloadWorkerTest {
 
     private val url get() = server.url("/clip.mp4").toString()
 
-    private suspend fun insert(partialBytes: Int? = null, validator: String? = etag, originUrl: String? = null): Long {
-        val name = "pullclip-test-${System.nanoTime()}.mp4"
+    private suspend fun insert(
+        partialBytes: Int? = null,
+        validator: String? = etag,
+        originUrl: String? = null,
+        extractorItem: Int? = null,
+        kind: MediaKind = MediaKind.VIDEO,
+    ): Long {
+        val name = "pullclip-test-${System.nanoTime()}." + if (kind == MediaKind.AUDIO) "m4a" else "mp4"
         val uri = partialBytes?.let { bytes ->
             storage.createPending(name, "video/mp4", MediaKind.VIDEO).also { uri ->
                 createdUris += uri
@@ -91,10 +107,11 @@ class DownloadWorkerTest {
         }
         return dao.insert(
             DownloadEntity(
-                sourceUrl = url, title = "clip", fileName = name, mimeType = "video/mp4", kind = MediaKind.VIDEO,
-                totalBytes = file.size.toLong(), downloadedBytes = (partialBytes ?: 0).toLong(),
+                sourceUrl = url, title = "clip", fileName = name, mimeType = if (kind == MediaKind.AUDIO) "audio/mp4" else "video/mp4",
+                kind = kind, totalBytes = file.size.toLong(), downloadedBytes = (partialBytes ?: 0).toLong(),
                 status = DownloadStatus.QUEUED, contentUri = uri?.toString(), durationMs = null,
                 errorMessage = null, createdAt = 0, resumeValidator = validator, originUrl = originUrl,
+                extractorItem = extractorItem,
             ),
         )
     }
@@ -105,7 +122,7 @@ class DownloadWorkerTest {
             .setRunAttemptCount(attempt)
             .setWorkerFactory(object : WorkerFactory() {
                 override fun createWorker(appContext: Context, name: String, params: WorkerParameters): ListenableWorker =
-                    DownloadWorker(appContext, params, dao, api, storage, pageLinks)
+                    DownloadWorker(appContext, params, dao, api, storage, pageLinks, workFiles)
             })
             .build()
         return worker.doWork().also { dao.get(id)?.contentUri?.let { createdUris += Uri.parse(it) } }
@@ -178,6 +195,72 @@ class DownloadWorkerTest {
         val row = dao.get(id)!!
         assertEquals(DownloadStatus.FAILED, row.status)
         assertEquals(DownloadNote.ExtractError(ExtractFailure.UNAVAILABLE).code, row.errorMessage)
+    }
+
+    @Test fun copiesWhatYtDlpDownloadedIntoSharedStorage() = runTest {
+        val page = "https://www.youtube.com/watch?v=abc"
+        var asked: Pair<String, Int>? = null
+        extractorDownload = { pageUrl, item, _, folder, onProgress ->
+            asked = pageUrl to item
+            onProgress(file.size / 2L)
+            File(folder.apply { mkdirs() }, "media.mp4").apply { writeBytes(file) }
+        }
+        val id = insert(originUrl = page, extractorItem = 1)
+
+        assertEquals(Result.success(), run(id))
+
+        assertEquals(page to 1, asked)
+        val row = dao.get(id)!!
+        assertEquals(DownloadStatus.COMPLETED, row.status)
+        assertEquals(file.size.toLong(), row.totalBytes)
+        assertArrayEquals(file, savedBytes(id))
+        assertFalse("the private copy is removed", workFiles.folder(id).exists())
+        assertEquals("no plain file request", 0, server.requestCount)
+    }
+
+    @Test fun soundFromYtDlpIsSavedAsM4a() = runTest {
+        var options: DownloadOptions? = null
+        extractorDownload = { _, _, given, folder, _ ->
+            options = given
+            File(folder.apply { mkdirs() }, "media.m4a").apply { writeBytes(file) }
+        }
+        val id = insert(originUrl = "https://soundcloud.com/a/b", extractorItem = 1, kind = MediaKind.AUDIO)
+
+        assertEquals(Result.success(), run(id))
+
+        assertEquals("sound is always taken out as M4A", true, options?.audioOnly)
+        assertTrue(dao.get(id)!!.fileName.endsWith(".m4a"))
+        assertArrayEquals(file, savedBytes(id))
+    }
+
+    @Test fun keepsYtDlpsPartsWhenTheConnectionDrops() = runTest {
+        extractorDownload = { _, _, _, folder, _ ->
+            File(folder.apply { mkdirs() }, "media.f299.mp4.part").writeBytes(file.copyOf(1_000))
+            throw DownloadError.Unreachable("connection lost")
+        }
+        val id = insert(originUrl = "https://www.youtube.com/watch?v=abc", extractorItem = 1)
+
+        assertEquals(Result.retry(), run(id))
+
+        assertEquals(DownloadStatus.QUEUED, dao.get(id)!!.status)
+        assertTrue("parts kept for the next attempt", File(workFiles.folder(id), "media.f299.mp4.part").exists())
+        workFiles.delete(id)
+    }
+
+    @Test fun handsOverToYtDlpWhenThePageNoLongerHasOneFile() = runTest {
+        findAgain = { _, _ -> FileLink("https://www.youtube.com/watch?v=abc", emptyMap(), extractorItem = 2) }
+        var askedItem = 0
+        extractorDownload = { _, item, _, folder, _ ->
+            askedItem = item
+            File(folder.apply { mkdirs() }, "media.mp4").apply { writeBytes(file) }
+        }
+        val id = insert(partialBytes = 100_000, originUrl = "https://www.youtube.com/watch?v=abc")
+
+        assertEquals(Result.success(), run(id, attempt = 1))
+
+        assertEquals(2, askedItem)
+        assertEquals(2, dao.get(id)!!.extractorItem)
+        assertArrayEquals(file, savedBytes(id))
     }
 
     @Test fun downloadsAWholeFileAndRemembersItsValidator() = runTest {

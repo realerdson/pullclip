@@ -34,15 +34,23 @@ import com.pullclip.app.presentation.components.EmptyState
 @Composable
 fun DownloadsScreen(onOpenDownload: (Long) -> Unit, viewModel: DownloadsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val actions = DownloadActions(
-        onOpen = { onOpenDownload(it.id) },
-        onCancel = { viewModel.onCancel(it.id) },
-        onRetry = { viewModel.onRetry(it.id) },
-        onPause = { viewModel.onPause(it.id) },
-        onResume = { viewModel.onResume(it.id) },
-        onDelete = { viewModel.onDelete(it.id) },
+    DownloadsContent(
+        state = state,
+        onFilterChange = viewModel::onFilterChange,
+        actions = DownloadActions(
+            onOpen = { onOpenDownload(it.id) },
+            onCancel = { viewModel.onCancel(it.id) },
+            onRetry = { viewModel.onRetry(it.id) },
+            onPause = { viewModel.onPause(it.id) },
+            onResume = { viewModel.onResume(it.id) },
+            onDelete = { viewModel.onDelete(it.id) },
+        ),
     )
+}
 
+/** The list, filters and empty states, from [state] alone: no ViewModel, so tests can drive it. */
+@Composable
+fun DownloadsContent(state: DownloadsUiState, onFilterChange: (DownloadFilter) -> Unit, actions: DownloadActions) {
     Column(Modifier.fillMaxSize()) {
         Text(
             stringResource(R.string.downloads),
@@ -70,7 +78,7 @@ fun DownloadsScreen(onOpenDownload: (Long) -> Unit, viewModel: DownloadsViewMode
                     items(DownloadFilter.entries) { f ->
                         FilterChip(
                             selected = f == s.filter,
-                            onClick = { viewModel.onFilterChange(f) },
+                            onClick = { onFilterChange(f) },
                             label = { Text(stringResource(f.label())) },
                         )
                     }

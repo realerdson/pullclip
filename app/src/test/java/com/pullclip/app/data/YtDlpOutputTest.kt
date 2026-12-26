@@ -2,6 +2,7 @@ package com.pullclip.app.data
 
 import com.pullclip.app.data.extract.YtDlpOutput
 import com.pullclip.app.domain.model.DownloadError
+import com.pullclip.app.domain.model.DownloadOptions
 import com.pullclip.app.domain.model.ExtractFailure
 import com.pullclip.app.domain.model.MediaKind
 import org.junit.Assert.assertEquals
@@ -42,23 +43,108 @@ class YtDlpOutputTest {
         assertEquals("tt_chain_token=xyz; msToken=m1", file.headers["Cookie"])
     }
 
-    @Test fun readsEveryVideoOfACarouselAndSkipsStreams() {
+    @Test fun readsEveryVideoOfACarouselAndLeavesStreamsToYtDlp() {
+        val link = "https://www.instagram.com/p/Dg2jHqmhfto/"
         val output = """
             {"_type": "playlist", "id": "Dg2jHqmhfto", "title": "Trip",
              "entries": [
-               {"id": "1", "ext": "mp4", "url": "https://cdn.example/1.mp4", "protocol": "https"},
-               {"id": "2", "ext": "mp4", "url": "https://cdn.example/2.m3u8", "protocol": "m3u8_native"},
+               {"id": "1", "ext": "mp4", "url": "https://cdn.example/1.mp4", "protocol": "https", "playlist_index": 1},
+               {"id": "2", "ext": "mp4", "url": "https://cdn.example/2.m3u8", "protocol": "m3u8_native", "playlist_index": 2},
                null,
-               {"id": "3", "ext": "mp4", "url": "https://cdn.example/3.mp4", "protocol": "https", "title": "Trip"}
+               {"id": "3", "ext": "mp4", "url": "https://cdn.example/3.mp4", "protocol": "https", "title": "Trip", "playlist_index": 3}
              ]}
         """.trimIndent()
 
-        val files = YtDlpOutput.parse(output, "https://www.instagram.com/p/Dg2jHqmhfto/", now)
+        val files = YtDlpOutput.parse(output, link, now)
 
-        assertEquals(listOf("https://cdn.example/1.mp4", "https://cdn.example/3.mp4"), files.map { it.url })
-        assertEquals(listOf(0, 1), files.map { it.originIndex })
-        assertEquals(listOf("Trip 1", "Trip 2"), files.map { it.title })
+        assertEquals(listOf("https://cdn.example/1.mp4", link, "https://cdn.example/3.mp4"), files.map { it.url })
+        // The stream is downloaded by yt-dlp itself: item 2 of the post.
+        assertEquals(listOf(null, 2, null), files.map { it.extractorItem })
+        assertEquals(listOf(0, 1, 2), files.map { it.originIndex })
+        assertEquals(listOf("Trip 1", "Trip 2", "Trip 3"), files.map { it.title })
         assertEquals(-1L, files.first().sizeBytes)
+    }
+
+    @Test fun highQualityYouTubeIsJoinedByYtDlp() {
+        val link = "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
+        val output = """
+            {"id": "aqz-KE-bpKQ", "title": "Big Buck Bunny", "ext": "mp4", "format_id": "299+140", "vcodec": "avc1.64002A", "acodec": "mp4a.40.2",
+             "requested_formats": [
+               {"format_id": "299", "url": "https://rr1.googlevideo.com/v", "protocol": "https", "vcodec": "avc1.64002A", "acodec": "none", "filesize": 282214208},
+               {"format_id": "140", "url": "https://rr1.googlevideo.com/a", "protocol": "https", "vcodec": "none", "acodec": "mp4a.40.2", "filesize_approx": 10266459}
+             ],
+             "http_headers": {"User-Agent": "Mozilla/5.0"}}
+        """.trimIndent()
+        val options = DownloadOptions(highQuality = true)
+
+        val file = YtDlpOutput.parse(output, link, now, options = options).single()
+
+        assertEquals(1, file.extractorItem)
+        assertEquals(link, file.url)
+        assertEquals(MediaKind.VIDEO, file.kind)
+        assertEquals("Big Buck Bunny.mp4", file.fileName)
+        assertEquals("video/mp4", file.mimeType)
+        assertEquals(282214208L + 10266459L, file.sizeBytes)
+        assertEquals(options, file.options)
+        // yt-dlp sends its own headers when it downloads.
+        assertTrue(file.headers.isEmpty())
+    }
+
+    @Test fun aJoinedVideoWithAPartOfUnknownSizeHasUnknownSize() {
+        val output = """{"id": "v", "title": "V", "requested_formats": [
+            {"url": "https://x/v", "vcodec": "avc1", "acodec": "none", "filesize": 100}, {"url": "https://x/a", "vcodec": "none", "acodec": "mp4a"}]}"""
+        assertEquals(-1L, YtDlpOutput.parse(output, "https://youtu.be/v", now).single().sizeBytes)
+    }
+
+    @Test fun audioOnlyFetchesAPlainSoundFileItself() {
+        val output = """{"id": "y", "title": "Song", "format_id": "140", "ext": "m4a", "vcodec": "none", "acodec": "mp4a.40.2",
+            "url": "https://rr1.googlevideo.com/a", "protocol": "https", "filesize": 3000000}"""
+
+        val file = YtDlpOutput.parse(output, "https://youtu.be/y", now, options = DownloadOptions(audioOnly = true)).single()
+
+        assertNull(file.extractorItem)
+        assertEquals("https://rr1.googlevideo.com/a", file.url)
+        assertEquals(MediaKind.AUDIO, file.kind)
+        assertEquals("Song.m4a", file.fileName)
+        assertEquals(3000000L, file.sizeBytes)
+        assertTrue(file.options.audioOnly)
+    }
+
+    @Test fun audioOnlyTakesTheSoundOutOfAVideo() {
+        // TikTok has no sound-only format: yt-dlp downloads the video and keeps the sound as M4A.
+        val output = """{"id": "7", "title": "Dance", "ext": "mp4", "vcodec": "h264", "acodec": "aac",
+            "url": "https://v16.tiktokcdn.com/v.mp4", "protocol": "https", "filesize": 9000000}"""
+
+        val file = YtDlpOutput.parse(output, tiktok, now, options = DownloadOptions(audioOnly = true)).single()
+
+        assertEquals(1, file.extractorItem)
+        assertEquals(tiktok, file.url)
+        assertEquals(MediaKind.AUDIO, file.kind)
+        assertEquals("Dance.m4a", file.fileName)
+        assertEquals("audio/mp4", file.mimeType)
+        assertEquals(-1L, file.sizeBytes)
+    }
+
+    @Test fun audioOnlySkipsPhotosAndSilentVideos() {
+        val output = """
+            {"_type": "playlist", "title": "Post", "entries": [
+              {"id": "1", "formats": [], "thumbnails": [{"url": "https://cdn.example/1.jpg"}], "playlist_index": 1},
+              {"id": "2", "ext": "mp4", "vcodec": "h264", "acodec": "none", "url": "https://cdn.example/2.mp4", "protocol": "https", "playlist_index": 2},
+              {"id": "3", "ext": "mp4", "vcodec": "h264", "acodec": "aac", "url": "https://cdn.example/3.mp4", "protocol": "https", "playlist_index": 3}
+            ]}
+        """.trimIndent()
+        val link = "https://www.instagram.com/p/x/"
+
+        val files = YtDlpOutput.parse(output, link, now, options = DownloadOptions(audioOnly = true))
+
+        assertEquals(listOf(3), files.map { it.extractorItem })
+        assertEquals(listOf(0), files.map { it.originIndex })
+
+        val silent = """{"id": "s", "ext": "mp4", "vcodec": "h264", "acodec": "none", "url": "https://cdn.example/s.mp4", "protocol": "https"}"""
+        val error = assertThrows(DownloadError.ExtractFailed::class.java) {
+            YtDlpOutput.parse(silent, link, now, options = DownloadOptions(audioOnly = true))
+        }
+        assertEquals(ExtractFailure.NO_FILE, error.reason)
     }
 
     @Test fun namesAnUntitledVideoAfterTheSite() {
@@ -118,13 +204,14 @@ class YtDlpOutputTest {
         assertEquals(ExtractFailure.NO_FILE, error.reason)
     }
 
-    @Test fun aStreamOnlyInstagramVideoIsNotAPhoto() {
+    @Test fun aStreamOnlyInstagramVideoIsAVideoNotAPhoto() {
         val output = """{"id": "r", "formats": [{"format_id": "dash-1", "url": "https://cdn.example/r.mpd", "protocol": "http_dash_segments"}],
             "url": "https://cdn.example/r.mpd", "protocol": "http_dash_segments", "thumbnails": [{"url": "https://cdn.example/r.jpg"}]}"""
-        val error = assertThrows(DownloadError.ExtractFailed::class.java) {
-            YtDlpOutput.parse(output, "https://www.instagram.com/reel/r/", now)
-        }
-        assertEquals(ExtractFailure.NO_FILE, error.reason)
+
+        val file = YtDlpOutput.parse(output, "https://www.instagram.com/reel/r/", now).single()
+
+        assertEquals(MediaKind.VIDEO, file.kind)
+        assertEquals(1, file.extractorItem)
     }
 
     @Test fun aTikTokPhotoFromThePluginIsAnImage() {
@@ -150,8 +237,8 @@ class YtDlpOutputTest {
         assertEquals("jpg", YtDlpOutput.imageExtension("https://x/a/photo"))
     }
 
-    @Test fun onlyStreamsMeansNothingToSave() {
-        val output = """{"id": "live", "title": "Live", "ext": "mp4", "url": "https://cdn.example/l.m3u8", "protocol": "m3u8_native"}"""
+    @Test fun aLiveStreamIsNothingToSave() {
+        val output = """{"id": "live", "title": "Live", "ext": "mp4", "url": "https://cdn.example/l.m3u8", "protocol": "m3u8_native", "is_live": true}"""
         val error = assertThrows(DownloadError.ExtractFailed::class.java) { YtDlpOutput.parse(output, tiktok, now) }
         assertEquals(ExtractFailure.NO_FILE, error.reason)
     }

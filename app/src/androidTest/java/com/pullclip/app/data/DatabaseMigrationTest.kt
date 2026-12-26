@@ -12,6 +12,7 @@ import com.pullclip.app.domain.model.MediaKind
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -79,6 +80,33 @@ class DatabaseMigrationTest {
             assertEquals("v", c.getString(2))
             assertNull(c.getString(3))
             assertEquals(0, c.getInt(4))
+        }
+        db.close()
+    }
+
+    @Test
+    fun migrate3To4_keepsRowsAsStandardVideoDownloads() {
+        helper.createDatabase(DB_NAME, 3).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO downloads (id, sourceUrl, title, fileName, mimeType, kind, totalBytes, downloadedBytes, status,
+                    contentUri, durationMs, errorMessage, createdAt, resumeValidator, originUrl, originIndex)
+                VALUES (4, 'https://cdn.example/4.mp4', 'Clip 4', 'clip4.mp4', 'video/mp4', 'VIDEO', 1024, 1024, 'COMPLETED',
+                    'content://media/1', NULL, NULL, 1700000000000, NULL, 'https://vt.tiktok.com/x/', 2)
+                """.trimIndent(),
+            )
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 4, true, PullClipDatabase.MIGRATION_3_4)
+
+        db.query("SELECT title, originUrl, originIndex, audioOnly, highQuality, extractorItem FROM downloads").use { c ->
+            c.moveToFirst()
+            assertEquals("Clip 4", c.getString(0))
+            assertEquals("https://vt.tiktok.com/x/", c.getString(1))
+            assertEquals(2, c.getInt(2))
+            assertEquals(0, c.getInt(3))
+            assertEquals(0, c.getInt(4))
+            assertTrue(c.isNull(5))
         }
         db.close()
     }

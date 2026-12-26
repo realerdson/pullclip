@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.pullclip.app.domain.model.Download
 import com.pullclip.app.domain.model.DownloadNote
+import com.pullclip.app.domain.model.DownloadOptions
 import com.pullclip.app.domain.model.DownloadStatus
 import com.pullclip.app.domain.model.MediaKind
 import com.pullclip.app.domain.model.ResolvedMedia
@@ -30,7 +31,15 @@ data class DownloadEntity(
     val originUrl: String? = null,
     /** Which of that link's files this is. */
     val originIndex: Int = 0,
+    /** The choices it was found with ([DownloadOptions]); finding it again uses the same. */
+    val audioOnly: Boolean = false,
+    val highQuality: Boolean = false,
+    /** Set when yt-dlp downloads it itself: item number (from 1) of [originUrl]. See [ResolvedMedia.extractorItem]. */
+    val extractorItem: Int? = null,
 )
+
+/** The choices this download was found with. */
+val DownloadEntity.options: DownloadOptions get() = DownloadOptions(audioOnly = audioOnly, highQuality = highQuality)
 
 fun DownloadEntity.toDomain() = Download(
     id = id,
@@ -64,4 +73,7 @@ fun ResolvedMedia.toEntity(now: Long) = DownloadEntity(
     createdAt = now,
     originUrl = originUrl,
     originIndex = originIndex,
+    audioOnly = options.audioOnly,
+    highQuality = options.highQuality,
+    extractorItem = extractorItem,
 )

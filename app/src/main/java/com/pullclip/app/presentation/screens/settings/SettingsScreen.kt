@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -17,27 +19,54 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pullclip.app.R
+import com.pullclip.app.domain.model.AppRelease
 import com.pullclip.app.presentation.theme.PullClipTheme
+import com.pullclip.app.presentation.util.UiText
 import com.pullclip.app.presentation.util.asString
+import com.pullclip.app.presentation.util.openRelease
 
 @Composable
 fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    SettingsContent(
+        state = state,
+        onBack = onBack,
+        onUpdate = viewModel::onUpdate,
+        onHighQualityChange = viewModel::onHighQualityChange,
+        onCheckAppUpdate = viewModel::onCheckAppUpdate,
+        onDownloadRelease = { context.openRelease(it) },
+    )
+}
 
+@Composable
+fun SettingsContent(
+    state: SettingsUiState,
+    onBack: () -> Unit,
+    onUpdate: () -> Unit,
+    onHighQualityChange: (Boolean) -> Unit,
+    onCheckAppUpdate: () -> Unit,
+    onDownloadRelease: (AppRelease) -> Unit,
+) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
@@ -56,45 +85,13 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text(stringResource(R.string.settings_extractor_title), style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(R.string.settings_extractor_body),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    when {
-                        state.isLoading -> stringResource(R.string.settings_version_loading)
-                        state.version == null -> stringResource(R.string.settings_version_unavailable)
-                        else -> stringResource(R.string.settings_version, state.version.orEmpty())
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.padding(14.dp),
-                )
+            QualitySection(state.highQuality, onHighQualityChange)
+            HorizontalDivider()
+            ExtractorSection(state, onUpdate)
+            if (state.app.isEnabled) {
+                HorizontalDivider()
+                AppUpdateSection(state.app, onCheckAppUpdate, onDownloadRelease)
             }
-
-            state.message?.let { message ->
-                Text(
-                    message.asString(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (state.messageIsError) MaterialTheme.colorScheme.error else PullClipTheme.colors.success,
-                )
-            }
-
-            Button(onClick = viewModel::onUpdate, enabled = state.canUpdate, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                if (state.isUpdating) {
-                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                } else {
-                    Text(stringResource(R.string.settings_update))
-                }
-            }
-
             Text(
                 stringResource(R.string.settings_privacy),
                 style = MaterialTheme.typography.bodySmall,
@@ -102,4 +99,92 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
             )
         }
     }
+}
+
+@Composable
+private fun QualitySection(highQuality: Boolean, onChange: (Boolean) -> Unit) {
+    Text(stringResource(R.string.settings_quality_title), style = MaterialTheme.typography.titleMedium)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().toggleable(value = highQuality, role = Role.Switch, onValueChange = onChange),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.settings_high_quality), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                stringResource(R.string.settings_high_quality_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(checked = highQuality, onCheckedChange = null)
+    }
+}
+
+@Composable
+private fun ExtractorSection(state: SettingsUiState, onUpdate: () -> Unit) {
+    Text(stringResource(R.string.settings_extractor_title), style = MaterialTheme.typography.titleMedium)
+    Text(
+        stringResource(R.string.settings_extractor_body),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            when {
+                state.isLoading -> stringResource(R.string.settings_version_loading)
+                state.version == null -> stringResource(R.string.settings_version_unavailable)
+                else -> stringResource(R.string.settings_version, state.version)
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = Modifier.padding(14.dp),
+        )
+    }
+    ResultMessage(state.message, state.messageIsError)
+    Button(onClick = onUpdate, enabled = state.canUpdate, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+        if (state.isUpdating) {
+            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+        } else {
+            Text(stringResource(R.string.settings_update))
+        }
+    }
+}
+
+@Composable
+private fun AppUpdateSection(app: AppUpdateState, onCheck: () -> Unit, onDownload: (AppRelease) -> Unit) {
+    Text(stringResource(R.string.settings_app_title), style = MaterialTheme.typography.titleMedium)
+    Text(
+        stringResource(R.string.settings_app_body),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Text(stringResource(R.string.settings_app_version, app.currentVersion), style = MaterialTheme.typography.bodyLarge)
+    ResultMessage(app.message, app.messageIsError)
+    val release = app.available
+    if (release != null) {
+        Button(onClick = { onDownload(release) }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+            Text(stringResource(R.string.settings_app_download, release.version))
+        }
+    }
+    OutlinedButton(onClick = onCheck, enabled = !app.isChecking, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+        if (app.isChecking) {
+            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+        } else {
+            Text(stringResource(R.string.settings_app_check))
+        }
+    }
+}
+
+@Composable
+private fun ResultMessage(message: UiText?, isError: Boolean) {
+    message ?: return
+    Text(
+        message.asString(),
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (isError) MaterialTheme.colorScheme.error else PullClipTheme.colors.success,
+    )
 }

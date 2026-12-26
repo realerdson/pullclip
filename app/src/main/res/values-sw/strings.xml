@@ -80,7 +80,7 @@
     <string name="tile_starting">Inapakua kutoka %1$s…</string>
 
     <string name="faq_1_q">Viungo gani vinafanya kazi?</string>
-    <string name="faq_1_a">Viungo vinavyoelekeza moja kwa moja kwenye faili (video, sauti, picha au hati) vinafanya kazi papo hapo. TikTok, Instagram, YouTube, X, Reddit na tovuti nyingine nyingi pia zinafanya kazi, pamoja na machapisho ya picha: PullClip hupata faili moja kwa moja kwenye simu yako. Video za YouTube huja kwa ubora wa chini, mara nyingi 360p.</string>
+    <string name="faq_1_a">Viungo vinavyoelekeza moja kwa moja kwenye faili (video, sauti, picha au hati) vinafanya kazi papo hapo. TikTok, Instagram, YouTube, X, Reddit na tovuti nyingine nyingi pia zinafanya kazi, pamoja na machapisho ya picha: PullClip hupata faili moja kwa moja kwenye simu yako. Chagua Sauti pekee ili kuhifadhi sauti tu.</string>
     <string name="faq_2_q">Faili zangu huhifadhiwa wapi?</string>
     <string name="faq_2_a">Video huenda Movies/PullClip, sauti Music/PullClip, picha Pictures/PullClip na kila kitu kingine Download/PullClip.</string>
     <string name="faq_3_q">Kwa nini PullClip haioni papo hapo nilichonakili?</string>
@@ -135,5 +135,23 @@
     <string name="settings_updated">Imesasishwa hadi %1$s.</string>
     <string name="settings_up_to_date">Tayari ni toleo jipya (%1$s).</string>
     <string name="settings_update_failed">Imeshindwa kusasisha. Kagua muunganisho wako wa intaneti kisha ujaribu tena.</string>
-    <string name="settings_privacy">Viungo husomwa kwenye simu hii na kutumwa tu kwa tovuti vinakotoka. Video za YouTube huja kwa ubora bora unaopatikana kama faili moja, mara nyingi 360p.</string>
+    <string name="settings_privacy">Viungo husomwa kwenye simu hii na kutumwa tu kwa tovuti vinakotoka.</string>
+
+    <!-- Video or audio, quality, and app updates -->
+    <string name="mode_video">Video</string>
+    <string name="mode_audio">Sauti pekee</string>
+    <string name="settings_quality_title">Ubora wa video</string>
+    <string name="settings_high_quality">Ubora wa juu (hadi 1080p)</string>
+    <string name="settings_high_quality_body">YouTube na tovuti nyingine chache huweka picha na sauti kando. PullClip huziunganisha kwenye simu, jambo linalochukua muda kidogo zaidi. Ikizimwa: faili moja iliyo tayari, ndogo zaidi lakini mara nyingi ni 360p tu kwenye YouTube.</string>
+    <string name="settings_app_title">Masasisho ya programu</string>
+    <string name="settings_app_body">PullClip haitoki kwenye duka la programu, kwa hiyo hutafuta matoleo mapya yenyewe mara moja kwa wiki na kukujulisha. Kuyasakinisha ni uamuzi wako.</string>
+    <string name="settings_app_version">PullClip %1$s</string>
+    <string name="settings_app_check">Tafuta masasisho</string>
+    <string name="settings_app_latest">Una toleo jipya zaidi.</string>
+    <string name="settings_app_available">PullClip %1$s inapatikana.</string>
+    <string name="settings_app_download">Pakua PullClip %1$s</string>
+    <string name="settings_app_check_failed">Imeshindwa kukagua. Kagua muunganisho wako wa intaneti kisha ujaribu tena.</string>
+    <string name="notification_channel_updates">Masasisho ya programu</string>
+    <string name="update_notification_title">PullClip %1$s inapatikana</string>
+    <string name="update_notification_text">Gonga ili kuipakua.</string>
 </resources>

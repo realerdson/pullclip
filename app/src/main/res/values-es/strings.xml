@@ -49,7 +49,7 @@
     <string name="cancel">Cancelar</string>
     <string name="pause">Pausar</string>
     <string name="download_again">Descargar de nuevo</string>
-    <string name="resumed_download">Se reanudó tu descarga en pausa</string>
+    <string name="resumed_download">Se ha reanudado tu descarga en pausa</string>
     <string name="resume">Reanudar</string>
     <string name="paused">En pausa</string>
     <string name="paused_not_ready">En pausa. Reanúdala para terminar la descarga y reproducirla.</string>
@@ -80,10 +80,10 @@
     <string name="tile_starting">Descargando de %1$s…</string>
 
     <string name="faq_1_q">¿Qué enlaces funcionan?</string>
-    <string name="faq_1_a">Los enlaces que apuntan directamente a un archivo (vídeo, audio, imagen o documento) funcionan al instante. TikTok, Instagram, YouTube, X, Reddit y muchos otros sitios también funcionan, incluidas las publicaciones de fotos: PullClip encuentra los archivos en tu propio teléfono. Los vídeos de YouTube llegan con menor calidad, a menudo 360p.</string>
+    <string name="faq_1_a">Los enlaces que apuntan directamente a un archivo (vídeo, audio, imagen o documento) funcionan al instante. TikTok, Instagram, YouTube, X, Reddit y muchos otros sitios también funcionan, incluidas las publicaciones de fotos: PullClip encuentra los archivos en tu propio teléfono. Elige Solo audio para quedarte solo con el sonido.</string>
     <string name="faq_2_q">¿Dónde se guardan mis archivos?</string>
     <string name="faq_2_a">Los vídeos van a Movies/PullClip, el audio a Music/PullClip, las imágenes a Pictures/PullClip y todo lo demás a Download/PullClip.</string>
-    <string name="faq_3_q">¿Por qué PullClip no ve al instante lo que copié?</string>
+    <string name="faq_3_q">¿Por qué PullClip no ve al instante lo que he copiado?</string>
     <string name="faq_3_a">Android solo deja leer el portapapeles a la aplicación que está en pantalla. PullClip lo comprueba cuando vuelves a ella, y Android puede mostrar un breve aviso de \"pegado\" al hacerlo.</string>
     <string name="faq_4_q">¿Puedo descargar cualquier cosa?</string>
     <string name="faq_4_a">Descarga solo contenido que sea tuyo o que tengas permiso para guardar. Las condiciones de muchos sitios prohíben descargar sus vídeos.</string>
@@ -97,12 +97,12 @@
     <string name="error_unreachable">No se pudo acceder al enlace. Revisa tu conexión y vuelve a intentarlo.</string>
     <string name="error_http">El servidor respondió con un error (%1$d).</string>
     <string name="error_already_downloading">Este enlace ya se está descargando.</string>
-    <string name="error_already_downloaded">Ya descargaste este archivo.</string>
+    <string name="error_already_downloaded">Ya has descargado este archivo.</string>
     <string name="error_not_enough_space">No hay espacio suficiente: este archivo necesita %1$s y quedan %2$s libres.</string>
     <string name="error_start_failed">No se pudo iniciar la descarga.</string>
 
     <string name="note_server_busy">Servidor ocupado. Reintentando…</string>
-    <string name="note_connection_lost">Se perdió la conexión. Reintentando…</string>
+    <string name="note_connection_lost">Se ha perdido la conexión. Reintentando…</string>
     <string name="note_waiting_to_resume">Esperando para reanudar…</string>
     <string name="note_storage_full">Tu almacenamiento está lleno. Libera espacio y toca Reintentar.</string>
     <string name="note_unexpected_range">El servidor envió un rango inesperado.</string>
@@ -136,5 +136,23 @@
     <string name="settings_updated">Actualizado a %1$s.</string>
     <string name="settings_up_to_date">Ya está actualizado (%1$s).</string>
     <string name="settings_update_failed">No se pudo actualizar. Revisa tu conexión a Internet y vuelve a intentarlo.</string>
-    <string name="settings_privacy">Los enlaces se leen en este teléfono y solo se envían al sitio al que pertenecen. Los vídeos de YouTube llegan con la mejor calidad disponible en un solo archivo, a menudo 360p.</string>
+    <string name="settings_privacy">Los enlaces se leen en este teléfono y solo se envían al sitio al que pertenecen.</string>
+
+    <!-- Video or audio, quality, and app updates -->
+    <string name="mode_video">Vídeo</string>
+    <string name="mode_audio">Solo audio</string>
+    <string name="settings_quality_title">Calidad de vídeo</string>
+    <string name="settings_high_quality">Alta calidad (hasta 1080p)</string>
+    <string name="settings_high_quality_body">YouTube y algunos otros sitios guardan la imagen y el sonido por separado. PullClip los une en el teléfono, lo que tarda un poco más. Desactivado: un solo archivo ya listo, más pequeño pero a menudo solo en 360p en YouTube.</string>
+    <string name="settings_app_title">Actualizaciones de la aplicación</string>
+    <string name="settings_app_body">PullClip no viene de una tienda de aplicaciones, así que busca versiones nuevas por sí solo una vez a la semana y te avisa. Instalarlas depende de ti.</string>
+    <string name="settings_app_version">PullClip %1$s</string>
+    <string name="settings_app_check">Buscar actualizaciones</string>
+    <string name="settings_app_latest">Tienes la versión más reciente.</string>
+    <string name="settings_app_available">PullClip %1$s está disponible.</string>
+    <string name="settings_app_download">Descargar PullClip %1$s</string>
+    <string name="settings_app_check_failed">No se pudo comprobar. Revisa tu conexión a Internet y vuelve a intentarlo.</string>
+    <string name="notification_channel_updates">Actualizaciones de la aplicación</string>
+    <string name="update_notification_title">PullClip %1$s está disponible</string>
+    <string name="update_notification_text">Toca para descargarlo.</string>
 </resources>

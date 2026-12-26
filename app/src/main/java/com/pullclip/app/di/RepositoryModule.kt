@@ -7,7 +7,11 @@ import com.pullclip.app.data.worker.PageFileLinks
 import com.pullclip.app.domain.repository.MediaExtractor
 import com.pullclip.app.data.clipboard.AndroidClipboardRepository
 import com.pullclip.app.data.repository.DownloadRepositoryImpl
+import com.pullclip.app.data.settings.PrefsDownloadPreferences
+import com.pullclip.app.data.update.GitHubAppUpdates
+import com.pullclip.app.domain.repository.AppUpdates
 import com.pullclip.app.data.storage.AndroidStorageSpace
+import com.pullclip.app.domain.repository.DownloadPreferences
 import com.pullclip.app.domain.repository.ClipboardRepository
 import com.pullclip.app.domain.repository.DownloadRepository
 import com.pullclip.app.domain.repository.LinkResolver
@@ -26,4 +30,6 @@ abstract class RepositoryModule {
     @Binds abstract fun bindMediaExtractor(impl: YtDlpExtractor): MediaExtractor
     @Binds abstract fun bindPageFileLinks(impl: ExtractorPageFileLinks): PageFileLinks
     @Binds abstract fun bindStorageSpace(impl: AndroidStorageSpace): StorageSpace
+    @Binds abstract fun bindDownloadPreferences(impl: PrefsDownloadPreferences): DownloadPreferences
+    @Binds abstract fun bindAppUpdates(impl: GitHubAppUpdates): AppUpdates
 }

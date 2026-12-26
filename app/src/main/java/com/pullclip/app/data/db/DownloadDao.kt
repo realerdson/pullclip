@@ -17,9 +17,16 @@ interface DownloadDao {
     @Query("SELECT * FROM downloads WHERE id = :id")
     suspend fun get(id: Long): DownloadEntity?
 
-    /** Newest first; failed and cancelled downloads never count as duplicates. Matches the link the user gave, too. */
-    @Query("SELECT * FROM downloads WHERE (sourceUrl IN (:urls) OR originUrl IN (:urls)) AND status NOT IN ('FAILED', 'CANCELLED') ORDER BY createdAt DESC")
-    suspend fun findBySource(urls: List<String>): List<DownloadEntity>
+    /**
+     * Newest first; failed and cancelled downloads never count as duplicates. Matches the link the
+     * user gave, too. A post's sound and its video are different downloads; a direct file is one.
+     */
+    @Query("SELECT * FROM downloads WHERE (sourceUrl IN (:urls) OR originUrl IN (:urls)) AND status NOT IN ('FAILED', 'CANCELLED') AND (originUrl IS NULL OR audioOnly = :audioOnly) ORDER BY createdAt DESC")
+    suspend fun findBySource(urls: List<String>, audioOnly: Boolean): List<DownloadEntity>
+
+    /** yt-dlp will download it itself (see [DownloadEntity.extractorItem]). */
+    @Query("UPDATE downloads SET extractorItem = :item WHERE id = :id")
+    suspend fun setExtractorItem(id: Long, item: Int)
 
     /** Unfinished downloads that keep a partial file in shared storage. */
     @Query("SELECT * FROM downloads WHERE contentUri IS NOT NULL AND status != 'COMPLETED'")

@@ -3,7 +3,11 @@ package com.pullclip.app.presentation.screens.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pullclip.app.R
+import com.pullclip.app.domain.model.AppRelease
 import com.pullclip.app.domain.model.DownloadError
+import com.pullclip.app.domain.repository.AppUpdates
+import com.pullclip.app.domain.repository.DownloadPreferences
+import com.pullclip.app.domain.usecase.CheckAppUpdateUseCase
 import com.pullclip.app.domain.usecase.GetExtractorVersionUseCase
 import com.pullclip.app.domain.usecase.UpdateExtractorUseCase
 import com.pullclip.app.presentation.util.UiText
@@ -25,17 +29,39 @@ data class SettingsUiState(
     /** Result of the last update: a success or an error to show under the button. */
     val message: UiText? = null,
     val messageIsError: Boolean = false,
+    /** Up to 1080p, joining picture and sound where a site keeps them apart. */
+    val highQuality: Boolean = true,
+    val app: AppUpdateState = AppUpdateState(),
 ) {
     val canUpdate: Boolean get() = !isLoading && !isUpdating && version != null
 }
+
+/** The "App updates" section; hidden when the build doesn't say where releases are published. */
+data class AppUpdateState(
+    val isEnabled: Boolean = false,
+    val currentVersion: String = "",
+    val isChecking: Boolean = false,
+    /** A newer release found by the last check. */
+    val available: AppRelease? = null,
+    val message: UiText? = null,
+    val messageIsError: Boolean = false,
+)
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val getVersion: GetExtractorVersionUseCase,
     private val updateExtractor: UpdateExtractorUseCase,
+    private val preferences: DownloadPreferences,
+    private val checkAppUpdate: CheckAppUpdateUseCase,
+    appUpdates: AppUpdates,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(SettingsUiState())
+    private val _state = MutableStateFlow(
+        SettingsUiState(
+            highQuality = preferences.options.value.highQuality,
+            app = AppUpdateState(isEnabled = appUpdates.isEnabled, currentVersion = appUpdates.currentVersion),
+        ),
+    )
     val state: StateFlow<SettingsUiState> = _state.asStateFlow()
 
     init {
@@ -43,7 +69,12 @@ class SettingsViewModel @Inject constructor(
             val version = getVersion()
             _state.update { it.copy(isLoading = false, version = version) }
         }
+        viewModelScope.launch {
+            preferences.options.collect { options -> _state.update { it.copy(highQuality = options.highQuality) } }
+        }
     }
+
+    fun onHighQualityChange(value: Boolean) = preferences.setHighQuality(value)
 
     fun onUpdate() {
         if (!_state.value.canUpdate) return
@@ -66,4 +97,29 @@ class SettingsViewModel @Inject constructor(
             }
         }
     }
+
+    fun onCheckAppUpdate() {
+        val app = _state.value.app
+        if (!app.isEnabled || app.isChecking) return
+        viewModelScope.launch {
+            setApp { it.copy(isChecking = true, message = null) }
+            try {
+                val release = checkAppUpdate()
+                setApp {
+                    it.copy(
+                        isChecking = false,
+                        available = release,
+                        message = if (release == null) UiText.Res(R.string.settings_app_latest) else UiText.Res(R.string.settings_app_available, release.version),
+                        messageIsError = false,
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: DownloadError) {
+                setApp { it.copy(isChecking = false, message = UiText.Res(R.string.settings_app_check_failed), messageIsError = true) }
+            }
+        }
+    }
+
+    private inline fun setApp(change: (AppUpdateState) -> AppUpdateState) = _state.update { it.copy(app = change(it.app)) }
 }

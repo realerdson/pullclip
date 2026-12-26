@@ -14,6 +14,8 @@ import com.pullclip.app.data.worker.DownloadNotifications
 import com.pullclip.app.di.ApplicationScope
 import com.pullclip.app.data.worker.KeepPartialFilesWorker
 import com.pullclip.app.data.worker.UpdateExtractorWorker
+import com.pullclip.app.data.worker.AppUpdateWorker
+import com.pullclip.app.domain.repository.AppUpdates
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -25,6 +27,7 @@ class PullClipApp : Application(), Configuration.Provider, SingletonImageLoader.
     @Inject lateinit var workerFactory: HiltWorkerFactory
     @Inject lateinit var extractor: YtDlpExtractor
     @Inject @ApplicationScope lateinit var appScope: CoroutineScope
+    @Inject lateinit var appUpdates: AppUpdates
 
     /** On-demand WorkManager init (the default initializer is removed in the manifest) so workers get Hilt. */
     override val workManagerConfiguration: Configuration
@@ -35,6 +38,7 @@ class PullClipApp : Application(), Configuration.Provider, SingletonImageLoader.
         DownloadNotifications.createChannel(this)
         KeepPartialFilesWorker.schedule(WorkManager.getInstance(this))
         UpdateExtractorWorker.schedule(WorkManager.getInstance(this))
+        AppUpdateWorker.schedule(this, WorkManager.getInstance(this), appUpdates)
         // Unpack yt-dlp now, off the main thread, so the first link doesn't wait for it.
         appScope.launch { runCatching { extractor.ensureReady() } }
     }

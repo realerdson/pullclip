@@ -19,6 +19,9 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
+        // Where new versions are published ("owner/name" on GitHub), for the update check.
+        // Empty: the app doesn't check. Set in gradle.properties.
+        buildConfigField("String", "UPDATE_REPO", "\"${providers.gradleProperty("pullclip.updateRepo").getOrElse("")}\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

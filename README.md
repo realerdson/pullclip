@@ -1,6 +1,6 @@
 # PullClip
 
-An Android app that downloads media from direct links. You paste a link, share one to the app, or let it notice a link on the clipboard. Files are saved to shared storage and can be played in the app.
+An Android app that downloads media from direct links and from TikTok, Instagram, YouTube and many other sites. You paste a link, share one to the app, or let it notice a link on the clipboard. Files are saved to shared storage and can be played in the app. Choose **Video** or **Audio only** on Home; **Settings → High quality** gets up to 1080p.
 
 Kotlin · Jetpack Compose (Material 3, DM Sans) · MVVM + Clean Architecture · Hilt · Room · Retrofit/OkHttp · WorkManager · Media3 · Coil 3
 
@@ -45,7 +45,11 @@ app/src/main/java/com/pullclip/app/
 │   ├── api/          MediaApi (Retrofit), DirectLinkResolver, MediaHeaders (header parsing)
 │   ├── db/           Room entity, DAO, database
 │   ├── storage/      MediaStorage (MediaStore / Scoped Storage)
-│   ├── worker/       DownloadWorker (foreground CoroutineWorker, resumes with Range), ProgressThrottle, notifications
+│   ├── extract/      YtDlpExtractor, YtDlpOutput (JSON parsing), YtDlpProgress, MediaJoiner
+│   ├── worker/       DownloadWorker (foreground CoroutineWorker, resumes with Range), ProgressThrottle, notifications,
+│   │                 UpdateExtractorWorker (yt-dlp), AppUpdateWorker (PullClip), KeepPartialFilesWorker
+│   ├── update/       GitHubReleases, GitHubAppUpdates
+│   ├── settings/     PrefsDownloadPreferences (Video / Audio only, high quality)
 │   ├── clipboard/    AndroidClipboardRepository
 │   └── repository/   DownloadRepositoryImpl (Room + WorkManager)
 ├── di/            Hilt modules
@@ -80,16 +84,33 @@ ViewModels call only use cases. Use cases see only domain interfaces. Room entit
 - **TikTok, Instagram, YouTube, Facebook, X and Snapchat links** (`domain/model/Platform.kt`) go to [yt-dlp](https://github.com/yt-dlp/yt-dlp), which runs on the phone (`data/extract/YtDlpExtractor.kt`, through [youtubedl-android](https://github.com/yausername/youtubedl-android), which bundles yt-dlp and a Python runtime).
 - **Any other link that turns out to be a web page** is offered to yt-dlp too, before the "not a media file" message.
 
-yt-dlp only *finds* the file (`--dump-single-json`, parsed by `data/extract/YtDlpOutput.kt`). The download itself is the usual `DownloadWorker` request, so progress, pause/resume, notifications and the player work as for any link. Details:
+yt-dlp first *finds* the file (`--dump-single-json`, parsed by `data/extract/YtDlpOutput.kt`, with the format choices in `YtDlpExtractor`). Then one of two engines downloads it:
 
-- **One file:** the format chosen is a single file holding both picture and sound, over plain HTTP(S). Sites that keep picture and sound apart (YouTube above 360p) would need merging, which PullClip doesn't do. Streams (HLS/DASH) aren't saved.
+- **One plain file** (TikTok, Instagram, YouTube's 360p or M4A sound, most sites): the usual `DownloadWorker` request, resumable with `Range`, exactly as for a direct link.
+- **Anything else** (YouTube above 360p, where picture and sound are separate; streams; sound to take out of a video): yt-dlp downloads it itself (`YtDlpExtractor.download`, an item saved as `extractorItem` in Room) into `noBackupFilesDir/extractor-downloads/<id>/`. Pause stops yt-dlp and keeps its `.part` files, so Resume continues them. When it's done, `MediaJoiner` puts the parts together and the result is copied into MediaStore; the folder is deleted, also on cancel or delete. Progress is read from yt-dlp's output (`YtDlpProgress`, which adds the parts up).
+- **Joining without ffmpeg:** `MediaJoiner` uses Android's own `MediaExtractor`/`MediaMuxer`. It copies tracks without re-encoding: an H.264 picture and an AAC sound into MP4, the AAC sound of a video into M4A, an MPEG-TS stream into MP4. So the high-quality choice asks yt-dlp for H.264 + AAC (`bv[vcodec^=avc]+ba[acodec^=mp4a]`, sorted to 1080p). PullClip doesn't bundle youtubedl-android's ffmpeg: it can't start on phones with 16 KB memory pages (Android 15+ devices, the Android 17 emulator), and it would add about 35 MB per APK.
+- **Audio only:** a ready-made sound file when the site has one (YouTube's M4A, TikTok's MP3), downloaded by PullClip itself; otherwise the sound is taken out of the video. A link downloaded as video and as audio is not a duplicate.
+- **Live streams** aren't saved.
 - **Photo posts:** Instagram photos come from yt-dlp itself: with `--ignore-no-formats-error` it lists a post's pictures as thumbnails, and `YtDlpOutput` takes the largest when an item has no video at all. yt-dlp doesn't know TikTok photo posts, so PullClip ships a yt-dlp plugin (`assets/ytdlp-plugins/…/pullclip_tiktok.py`, loaded with `--plugin-dirs`). It reuses yt-dlp's TikTok page loading and returns each photo as a format with id `photo`, which the format selector accepts last.
 - **Site headers:** each file comes with the headers its site requires (user agent, referer, cookies). They are kept in memory only. The worker finds the file again from the saved page link (`originUrl`, `originIndex`) after a restart or on a retry, since such links also expire. A resume on the new link is guarded by If-Range.
 - **Updates:** sites change often, and the yt-dlp bundled in the APK ages fast (an old one reports public Instagram reels as "login required"). `UpdateExtractorWorker` fetches the latest stable yt-dlp soon after install and then weekly, whenever the phone is online. **Settings → Update yt-dlp** does it right away, and a failure that an update may fix shows a snackbar with a Settings action.
 - **First start:** yt-dlp is unpacked (a few seconds) in the background when the app starts.
-- **APK size:** Python ships as native libraries, so the build makes one APK per processor type (`splits.abi`): about 20 MB each. Phones use `arm64-v8a`, the emulator `x86_64`.
+- **APK size:** Python ships as native libraries, so the build makes one APK per processor type (`splits.abi`): about 24 MB each. Phones use `arm64-v8a`, the emulator `x86_64`.
+- **Speed:** finding a YouTube video takes yt-dlp a while on a phone (up to a minute or two, longer the first time), because it must solve YouTube's JavaScript challenge with the bundled QuickJS.
 - **Licence:** youtubedl-android is GPL-3.0. Sharing builds of PullClip means sharing its source under the GPL.
 - **Privacy:** links are read on the phone and sent only to the site they belong to. yt-dlp errors are logged by category only, never with the link.
+
+## App updates
+
+PullClip isn't in a store, so it checks GitHub Releases itself: `AppUpdateWorker` weekly, and **Settings → Check for updates**. A newer release (tag `vX.Y.Z`, compared with `versionName`) shows a notification, once per version, that opens the APK for the phone's processor type (or the release page). Installing stays the user's choice.
+
+It is off until a repository is set: `pullclip.updateRepo=owner/repo` in `gradle.properties` (empty means off, and the Settings section is hidden). Only public repositories work, since the app sends no token.
+
+To publish an update:
+
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`.
+2. `./gradlew :app:assembleRelease` (signed with the upload key; every update must use the same key, or Android refuses to install it over the old one).
+3. Create a GitHub release tagged `v<versionName>` and attach the four `app-<abi>-release.apk` files with their names unchanged: the app picks its APK by the processor type in the name.
 
 ## Text and translations
 
@@ -104,8 +125,8 @@ Code outside Compose never builds display text:
 ## Tests
 
 ```sh
-./gradlew :app:testDebugUnitTest          # JVM: link parsing, headers, range logic, start rules, yt-dlp output parsing
-./gradlew :app:connectedDebugAndroidTest  # emulator/device: DownloadWorker vs a local server, MediaStore expiry, DownloadCard, Room migrations
+./gradlew :app:testDebugUnitTest          # JVM: link parsing, headers, range logic, start rules, yt-dlp output and progress parsing, version comparison, GitHub releases
+./gradlew :app:connectedDebugAndroidTest  # emulator/device: DownloadWorker (both engines) vs a local server, MediaJoiner, MediaStore expiry, Room migrations, Home/Downloads/Settings screens
 ```
 
 When you change the database: bump `version` in `PullClipDatabase`, add a `Migration` to `ALL_MIGRATIONS`, build once so Room exports the new schema to `app/schemas/` (keep every version there), and add a case to `DatabaseMigrationTest`. It upgrades real databases built from the old schemas and also opens them the way the app does, so a missing migration fails the test rather than wiping users' download history.
@@ -114,6 +135,6 @@ The on-device worker tests use a plain-HTTP local server; `app/src/debug` allows
 
 ## Next steps
 
-- Have native speakers review the translations
-- Compose UI tests for whole screens (Home, Downloads)
+- Have native speakers review the translations (so far reviewed only by machine)
+- Set `pullclip.updateRepo` once there is a public GitHub repository for releases
 - Install from the signed release APK (sideload); the app isn't meant for the Play Store

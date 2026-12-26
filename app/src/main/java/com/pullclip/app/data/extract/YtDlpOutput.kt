@@ -2,6 +2,7 @@ package com.pullclip.app.data.extract
 
 import com.pullclip.app.data.api.MediaHeaders
 import com.pullclip.app.domain.model.DownloadError
+import com.pullclip.app.domain.model.DownloadOptions
 import com.pullclip.app.domain.model.ExtractFailure
 import com.pullclip.app.domain.model.MediaKind
 import com.pullclip.app.domain.model.Platform
@@ -11,6 +12,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.longOrNull
 
@@ -29,8 +31,11 @@ object YtDlpOutput {
     private val cookieAttributes = setOf("domain", "path", "expires", "max-age", "secure", "httponly", "samesite", "version", "comment")
 
     /**
-     * Every file in [output] that PullClip can fetch with a plain HTTP request, in order
-     * ([ResolvedMedia.originIndex] counts these). Streams (HLS, DASH) are left out.
+     * Every file in [output] that PullClip can save, in order ([ResolvedMedia.originIndex] counts
+     * these). A plain HTTP file is fetched by PullClip's own downloader. Anything else (picture
+     * and sound to join, a stream, or with [DownloadOptions.audioOnly] the sound of a video) is
+     * marked for yt-dlp to download itself ([ResolvedMedia.extractorItem]). Live streams are left
+     * out, and so are items without sound when only the sound is wanted.
      * With [allowImages], an item with no video at all (a photo in an Instagram post) is its
      * largest image: yt-dlp lists a post's pictures as thumbnails.
      * @throws DownloadError.ExtractFailed when there is none.
@@ -40,13 +45,17 @@ object YtDlpOutput {
         link: String,
         now: Long,
         allowImages: Boolean = Platform.of(link) == Platform.INSTAGRAM,
+        options: DownloadOptions = DownloadOptions(),
     ): List<ResolvedMedia> {
         val root = runCatching { json.parseToJsonElement(output) as? JsonObject }.getOrNull()
             ?: throw DownloadError.ExtractFailed(ExtractFailure.OTHER, "unreadable output")
         val entries = (root["entries"] as? JsonArray)?.mapNotNull { it as? JsonObject } ?: listOf(root)
         val site = Platform.of(link)?.displayName ?: LinkParser.host(link)
-        val usable = entries.mapNotNull { entry -> fileOf(entry, allowImages)?.let { entry to it } }
-        if (usable.isEmpty()) throw DownloadError.ExtractFailed(ExtractFailure.NO_FILE, "no plain HTTP file among ${entries.size}")
+        val usable = entries.mapNotNull { entry ->
+            val file = if (options.audioOnly) soundOf(entry, link) else fileOf(entry, allowImages, link)
+            file?.let { entry to it }
+        }
+        if (usable.isEmpty()) throw DownloadError.ExtractFailed(ExtractFailure.NO_FILE, "nothing to save among ${entries.size}")
 
         val rootTitle = root.string("title")
         return usable.mapIndexed { i, (entry, file) ->
@@ -65,21 +74,31 @@ object YtDlpOutput {
                 sizeBytes = file.size,
                 originUrl = link,
                 originIndex = i,
-                headers = headersOf(entry),
+                headers = if (file.extractorItem == null) headersOf(entry) else emptyMap(),
+                options = options,
+                extractorItem = file.extractorItem,
             )
         }
     }
 
-    private class File(val url: String, val ext: String, val kind: MediaKind, val size: Long)
+    /** [extractorItem]: set when yt-dlp must download it itself; [url] is then the page. */
+    private class File(val url: String, val ext: String, val kind: MediaKind, val size: Long, val extractorItem: Int? = null)
 
-    private fun fileOf(entry: JsonObject, allowImages: Boolean): File? {
+    private fun fileOf(entry: JsonObject, allowImages: Boolean, link: String): File? {
+        if (entry.isLive()) return null
         if (entry.isPlainHttpFile()) {
             val ext = entry.string("ext")?.lowercase()?.takeIf { it.isNotBlank() && it != "unknown_video" } ?: "mp4"
             return File(entry.string("url")!!, ext, kindOf(entry, ext), entry.long("filesize") ?: -1)
         }
+        // Picture and sound kept apart (YouTube above 360p), or a stream: yt-dlp joins or fetches it.
+        val parts = entry.requestedFormats()
+        if (parts.isNotEmpty() || entry.string("url") != null) {
+            val sound = entry.string("vcodec") == "none" && parts.isEmpty()
+            return File(link, if (sound) "m4a" else "mp4", if (sound) MediaKind.AUDIO else MediaKind.VIDEO, sizeOf(parts), entry.item())
+        }
         // Only an item with no formats at all is a picture; a video with only streams is not.
         val formats = entry["formats"] as? JsonArray
-        if (!allowImages || entry.string("url") != null || (formats != null && formats.isNotEmpty())) return null
+        if (!allowImages || (formats != null && formats.isNotEmpty())) return null
         val image = (entry["thumbnails"] as? JsonArray)
             ?.mapNotNull { it as? JsonObject }
             ?.filter { it.string("url")?.startsWith("https://") == true }
@@ -91,6 +110,41 @@ object YtDlpOutput {
         val ext = imageExtension(url)
         return File(url, ext, MediaKind.IMAGE, -1)
     }
+
+    /**
+     * The sound of [entry]: a plain HTTP sound file is fetched as it is; otherwise yt-dlp takes
+     * the sound out of whatever the site has and saves it as M4A. Null for a picture, a silent
+     * video or a live stream.
+     */
+    private fun soundOf(entry: JsonObject, link: String): File? {
+        if (entry.isLive()) return null
+        val parts = entry.requestedFormats()
+        val hasSound = if (parts.isNotEmpty()) parts.any { it.string("acodec") != "none" } else entry.string("acodec") != "none"
+        val hasFormat = parts.isNotEmpty() || entry.string("url") != null
+        if (!hasSound || !hasFormat) return null
+        if (parts.isEmpty() && entry.isPlainHttpFile() && entry.string("vcodec") == "none") {
+            val ext = entry.string("ext")?.lowercase()?.takeIf { it.isNotBlank() } ?: "m4a"
+            return File(entry.string("url")!!, ext, MediaKind.AUDIO, entry.long("filesize") ?: -1)
+        }
+        return File(link, "m4a", MediaKind.AUDIO, -1, entry.item())
+    }
+
+    /** The formats yt-dlp would join (picture, then sound); empty for a single file. */
+    private fun JsonObject.requestedFormats(): List<JsonObject> =
+        (get("requested_formats") as? JsonArray)?.mapNotNull { it as? JsonObject }.orEmpty()
+
+    /** Total size of the parts, or -1 unless each says its size (or an estimate). */
+    private fun sizeOf(parts: List<JsonObject>): Long {
+        if (parts.isEmpty()) return -1
+        val sizes = parts.map { it.long("filesize") ?: it.long("filesize_approx") }
+        return if (sizes.any { it == null }) -1 else sizes.sumOf { it!! }
+    }
+
+    /** Its number in the post or playlist (from 1), as yt-dlp's --playlist-items counts. */
+    private fun JsonObject.item(): Int = long("playlist_index")?.toInt() ?: 1
+
+    private fun JsonObject.isLive(): Boolean =
+        (get("is_live") as? JsonPrimitive)?.booleanOrNull == true || string("live_status") == "is_live"
 
     /** "…/photo_n.jpg?stp=…" → "jpg"; JPEG unless the link says otherwise. */
     internal fun imageExtension(url: String): String {
