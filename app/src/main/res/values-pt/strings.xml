@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_target_label">Baixar com o PullClip</string>
+
+    <string name="home">Início</string>
+    <string name="downloads">Downloads</string>
+    <string name="player_title">Player</string>
+
+    <string name="link_placeholder">Cole ou digite um link</string>
+    <string name="paste_link">Colar link</string>
+    <string name="download">Baixar</string>
+    <string name="clear">Limpar</string>
+    <string name="clipboard_found">Link encontrado na área de transferência</string>
+    <string name="use_link">Usar</string>
+    <string name="dismiss">Dispensar</string>
+
+    <string name="quick_actions">Ações rápidas</string>
+    <string name="how_to_download">Como baixar</string>
+    <string name="open_browser">Abrir navegador</string>
+    <string name="saved_downloads">Downloads salvos</string>
+    <string name="faq">Perguntas frequentes</string>
+    <string name="recent_downloads">Downloads recentes</string>
+    <string name="see_all">Ver tudo</string>
+
+    <string name="empty_recent_title">Nada baixado ainda</string>
+    <string name="empty_recent_body">Cole um link acima ou compartilhe um com o PullClip pelo navegador.</string>
+    <string name="empty_downloads_title">Seus downloads ficam aqui</string>
+    <string name="empty_downloads_body">Os arquivos concluídos são salvos em Movies, Music ou Download → PullClip no seu celular.</string>
+    <string name="empty_filter_title">Nada nesta categoria</string>
+    <string name="empty_filter_body">Tente outro filtro.</string>
+    <string name="filter_all">Tudo</string>
+    <string name="filter_video">Vídeo</string>
+    <string name="filter_audio">Áudio</string>
+    <string name="filter_other">Outros</string>
+
+    <string name="from_host">de %1$s</string>
+    <string name="queued">Na fila</string>
+    <string name="downloading">Baixando…</string>
+    <string name="download_complete">Download concluído</string>
+    <string name="download_failed">Falha no download</string>
+    <string name="cancelled">Cancelado</string>
+    <string name="still_downloading">Ainda baixando. Você poderá reproduzir quando terminar.</string>
+    <string name="download_missing">Este download não existe mais.</string>
+
+    <string name="play">Reproduzir</string>
+    <string name="open">Abrir</string>
+    <string name="open_with">Abrir com</string>
+    <string name="retry">Tentar de novo</string>
+    <string name="cancel">Cancelar</string>
+    <string name="pause">Pausar</string>
+    <string name="download_again">Baixar de novo</string>
+    <string name="resumed_download">Seu download pausado foi retomado</string>
+    <string name="resume">Retomar</string>
+    <string name="paused">Pausado</string>
+    <string name="paused_not_ready">Pausado. Retome para terminar o download e reproduzir.</string>
+    <string name="delete">Excluir</string>
+    <string name="share">Compartilhar</string>
+    <string name="back">Voltar</string>
+    <string name="more_options">Mais opções</string>
+    <string name="no_app_found">Nenhum app deste dispositivo consegue abrir isso.</string>
+    <string name="delete_title">Excluir este download?</string>
+    <string name="delete_body">O arquivo é removido do seu celular e desta lista.</string>
+
+    <string name="notification_channel_downloads">Downloads</string>
+
+    <string name="howto_1_title">1. Copie um link</string>
+    <string name="howto_1_body">Copie o link de um vídeo ou post (TikTok, Instagram, YouTube e muitos outros) ou de um arquivo de mídia, no navegador ou em qualquer app.</string>
+    <string name="howto_2_title">2. Cole aqui ou compartilhe</string>
+    <string name="howto_2_body">Volte ao PullClip e toque em Colar link. Ou pule a cópia: use o menu Compartilhar do navegador e escolha o PullClip.</string>
+    <string name="howto_3_title">3. Toque em Baixar</string>
+    <string name="howto_3_body">O download continua em segundo plano com uma notificação. Quando terminar, você pode reproduzir aqui ou encontrar na galeria ou no app de música.</string>
+
+    <string name="howto_4_title">Mais rápido: o bloco das Configurações rápidas</string>
+    <string name="howto_4_body">Adicione o bloco \"Baixar link\" às Configurações rápidas. Depois de copiar um link, deslize a barra para baixo e toque no bloco: o download começa sem abrir o app.</string>
+    <string name="add_tile">Adicionar bloco às Configurações rápidas</string>
+
+    <string name="tile_label">Baixar link</string>
+    <string name="tile_subtitle">Da área de transferência</string>
+    <string name="tile_no_link">Nenhum link na área de transferência. Copie um primeiro.</string>
+    <string name="tile_starting">Baixando de %1$s…</string>
+
+    <string name="faq_1_q">Quais links funcionam?</string>
+    <string name="faq_1_a">Links que apontam direto para um arquivo (vídeo, áudio, imagem ou documento) funcionam na hora. TikTok, Instagram, YouTube, X, Reddit e muitos outros sites também funcionam, incluindo posts de fotos: o PullClip encontra os arquivos no próprio celular. Os vídeos do YouTube vêm em qualidade menor, muitas vezes 360p.</string>
+    <string name="faq_2_q">Onde meus arquivos são salvos?</string>
+    <string name="faq_2_a">Vídeos vão para Movies/PullClip, áudio para Music/PullClip, imagens para Pictures/PullClip e todo o resto para Download/PullClip.</string>
+    <string name="faq_3_q">Por que o PullClip não vê na hora o que eu copiei?</string>
+    <string name="faq_3_a">O Android só deixa o app que está na tela ler a área de transferência. O PullClip verifica quando você volta a ele, e o Android pode mostrar um breve aviso de \"colado\" quando isso acontece.</string>
+    <string name="faq_4_q">Posso baixar qualquer coisa?</string>
+    <string name="faq_4_a">Baixe apenas conteúdo que seja seu ou que você tenha permissão para salvar. Os termos de muitos sites proíbem baixar os vídeos deles.</string>
+
+    <string name="shared_text_no_link">O texto compartilhado não tem nenhum link.</string>
+    <string name="clipboard_no_link">Não há nenhum link na área de transferência.</string>
+    <string name="percent">%1$d%%</string>
+
+    <string name="error_invalid_link">Isso não parece um link da web.</string>
+    <string name="error_not_media">Este link abre uma página da web (%1$s), não um arquivo de mídia. Use um link direto para o arquivo.</string>
+    <string name="error_unreachable">Não foi possível acessar o link. Verifique sua conexão e tente de novo.</string>
+    <string name="error_http">O servidor respondeu com um erro (%1$d).</string>
+    <string name="error_already_downloading">Este link já está sendo baixado.</string>
+    <string name="error_already_downloaded">Você já baixou este arquivo.</string>
+    <string name="error_not_enough_space">Espaço insuficiente: este arquivo precisa de %1$s e há %2$s livres.</string>
+    <string name="error_start_failed">Não foi possível iniciar o download.</string>
+
+    <string name="note_server_busy">Servidor ocupado. Tentando de novo…</string>
+    <string name="note_connection_lost">Conexão perdida. Tentando de novo…</string>
+    <string name="note_waiting_to_resume">Aguardando para retomar…</string>
+    <string name="note_storage_full">Seu armazenamento está cheio. Libere espaço e toque em Tentar de novo.</string>
+    <string name="note_unexpected_range">O servidor enviou um intervalo inesperado.</string>
+    <string name="note_no_data">O servidor não enviou dados.</string>
+    <string name="note_network_failed">A conexão caiu várias vezes. Toque em Tentar de novo para continuar.</string>
+    <string name="note_unexpected">Algo deu errado. Toque em Tentar de novo.</string>
+
+    <string name="extract_login">Este post só pode ser visto com login, então não pode ser baixado.</string>
+    <string name="extract_private">Este post é privado, então não pode ser baixado.</string>
+    <string name="extract_age">Este vídeo tem restrição de idade, então não pode ser baixado.</string>
+    <string name="extract_region">Este vídeo não está disponível no seu país.</string>
+    <string name="extract_unavailable">Nenhum vídeo encontrado neste link. Ele pode ter sido excluído.</string>
+    <string name="extract_rate_limited">O site está limitando as solicitações agora. Tente de novo em alguns minutos.</string>
+    <string name="extract_no_file">Este post não tem nada que o PullClip possa salvar. Transmissões ao vivo não são compatíveis.</string>
+    <string name="extract_unsupported">O PullClip não consegue baixar deste link.</string>
+    <string name="extract_other">Não foi possível obter o vídeo deste link. Os sites mudam com frequência: atualizar o yt-dlp nas Configurações costuma resolver.</string>
+    <string name="open_settings">Configurações</string>
+    <plurals name="downloads_started">
+        <item quantity="one">%d download iniciado</item>
+        <item quantity="many">%d downloads iniciados</item>
+        <item quantity="other">%d downloads iniciados</item>
+    </plurals>
+
+    <string name="settings">Configurações</string>
+    <string name="settings_extractor_title">Downloader</string>
+    <string name="settings_extractor_body">O PullClip usa o yt-dlp, rodando neste celular, para encontrar o vídeo em links do TikTok, Instagram, YouTube, X, Reddit e muitos outros sites. Os sites mudam com frequência, então o PullClip atualiza o yt-dlp sozinho uma vez por semana. Se os downloads de um site pararem de funcionar, atualize agora.</string>
+    <string name="settings_version">yt-dlp %1$s</string>
+    <string name="settings_version_loading">Preparando o yt-dlp…</string>
+    <string name="settings_version_unavailable">O yt-dlp não conseguiu iniciar neste celular. Links diretos para arquivos continuam funcionando.</string>
+    <string name="settings_update">Atualizar yt-dlp</string>
+    <string name="settings_updated">Atualizado para %1$s.</string>
+    <string name="settings_up_to_date">Já está atualizado (%1$s).</string>
+    <string name="settings_update_failed">Não foi possível atualizar. Verifique sua conexão com a internet e tente de novo.</string>
+    <string name="settings_privacy">Os links são lidos neste celular e enviados apenas ao site a que pertencem. Os vídeos do YouTube vêm na melhor qualidade disponível em um único arquivo, muitas vezes 360p.</string>
+</resources>

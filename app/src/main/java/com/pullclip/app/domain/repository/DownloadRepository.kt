@@ -1,0 +1,30 @@
+package com.pullclip.app.domain.repository
+
+import com.pullclip.app.domain.model.Download
+import com.pullclip.app.domain.model.ResolvedMedia
+import kotlinx.coroutines.flow.Flow
+
+interface DownloadRepository {
+    fun observeDownloads(): Flow<List<Download>>
+    fun observeDownload(id: Long): Flow<Download?>
+
+    /**
+     * The newest download of any of [urls] that still counts: unfinished (queued, running or
+     * paused), or completed with its file still on the device. Failed and cancelled ones don't.
+     */
+    suspend fun findExisting(urls: Collection<String>): Download?
+
+    /** Records the download and schedules it in the background. Returns its id. */
+    suspend fun enqueue(media: ResolvedMedia): Long
+    suspend fun cancel(id: Long)
+    suspend fun retry(id: Long)
+
+    /** Stops the download but keeps what was downloaded so far. */
+    suspend fun pause(id: Long)
+
+    /** Continues a paused download from where it stopped (from the start if the server can't). */
+    suspend fun resume(id: Long)
+
+    /** Cancels if running, removes the file from storage and forgets the record. */
+    suspend fun delete(id: Long)
+}

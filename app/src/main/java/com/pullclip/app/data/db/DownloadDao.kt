@@ -1,0 +1,60 @@
+package com.pullclip.app.data.db
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import com.pullclip.app.domain.model.DownloadStatus
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface DownloadDao {
+    @Query("SELECT * FROM downloads ORDER BY createdAt DESC")
+    fun observeAll(): Flow<List<DownloadEntity>>
+
+    @Query("SELECT * FROM downloads WHERE id = :id")
+    fun observe(id: Long): Flow<DownloadEntity?>
+
+    @Query("SELECT * FROM downloads WHERE id = :id")
+    suspend fun get(id: Long): DownloadEntity?
+
+    /** Newest first; failed and cancelled downloads never count as duplicates. Matches the link the user gave, too. */
+    @Query("SELECT * FROM downloads WHERE (sourceUrl IN (:urls) OR originUrl IN (:urls)) AND status NOT IN ('FAILED', 'CANCELLED') ORDER BY createdAt DESC")
+    suspend fun findBySource(urls: List<String>): List<DownloadEntity>
+
+    /** Unfinished downloads that keep a partial file in shared storage. */
+    @Query("SELECT * FROM downloads WHERE contentUri IS NOT NULL AND status != 'COMPLETED'")
+    suspend fun getWithPartialFiles(): List<DownloadEntity>
+
+    @Insert
+    suspend fun insert(entity: DownloadEntity): Long
+
+    @Query("UPDATE downloads SET status = :status, errorMessage = :error WHERE id = :id")
+    suspend fun updateStatus(id: Long, status: DownloadStatus, error: String? = null)
+
+    /** Leaves PAUSED and CANCELLED alone, so a late write from a stopping worker can't undo them. */
+    @Query("UPDATE downloads SET status = CASE WHEN status IN ('PAUSED', 'CANCELLED') THEN status ELSE 'RUNNING' END, downloadedBytes = :downloaded, totalBytes = :total, errorMessage = NULL WHERE id = :id")
+    suspend fun updateProgress(id: Long, downloaded: Long, total: Long)
+
+    @Query("UPDATE downloads SET contentUri = :uri WHERE id = :id")
+    suspend fun setContentUri(id: Long, uri: String?)
+
+    @Query("UPDATE downloads SET status = 'COMPLETED', downloadedBytes = :bytes, totalBytes = :bytes, durationMs = :durationMs, errorMessage = NULL WHERE id = :id")
+    suspend fun markCompleted(id: Long, bytes: Long, durationMs: Long?)
+
+    /**
+     * A fresh link to the same file, found again from the page. The validator stays: sent as
+     * If-Range, it makes the server send the whole file if it isn't the same one after all.
+     */
+    @Query("UPDATE downloads SET sourceUrl = :url WHERE id = :id")
+    suspend fun setSourceUrl(id: Long, url: String)
+
+    @Query("UPDATE downloads SET resumeValidator = :validator WHERE id = :id")
+    suspend fun setResumeValidator(id: Long, validator: String?)
+
+    /** Queues it again, keeping a partial file (and its progress) so the worker can resume it. */
+    @Query("UPDATE downloads SET status = 'QUEUED', errorMessage = NULL, downloadedBytes = CASE WHEN contentUri IS NULL THEN 0 ELSE downloadedBytes END WHERE id = :id")
+    suspend fun prepareRetry(id: Long)
+
+    @Query("DELETE FROM downloads WHERE id = :id")
+    suspend fun delete(id: Long)
+}

@@ -1,0 +1,48 @@
+package com.pullclip.app
+
+import android.app.Application
+import androidx.hilt.work.HiltWorkerFactory
+import androidx.work.Configuration
+import androidx.work.WorkManager
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
+import coil3.request.crossfade
+import coil3.video.VideoFrameDecoder
+import com.pullclip.app.data.extract.YtDlpExtractor
+import com.pullclip.app.data.worker.DownloadNotifications
+import com.pullclip.app.di.ApplicationScope
+import com.pullclip.app.data.worker.KeepPartialFilesWorker
+import com.pullclip.app.data.worker.UpdateExtractorWorker
+import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltAndroidApp
+class PullClipApp : Application(), Configuration.Provider, SingletonImageLoader.Factory {
+
+    @Inject lateinit var workerFactory: HiltWorkerFactory
+    @Inject lateinit var extractor: YtDlpExtractor
+    @Inject @ApplicationScope lateinit var appScope: CoroutineScope
+
+    /** On-demand WorkManager init (the default initializer is removed in the manifest) so workers get Hilt. */
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
+
+    override fun onCreate() {
+        super.onCreate()
+        DownloadNotifications.createChannel(this)
+        KeepPartialFilesWorker.schedule(WorkManager.getInstance(this))
+        UpdateExtractorWorker.schedule(WorkManager.getInstance(this))
+        // Unpack yt-dlp now, off the main thread, so the first link doesn't wait for it.
+        appScope.launch { runCatching { extractor.ensureReady() } }
+    }
+
+    /** Coil with video-frame thumbnails for downloaded clips. */
+    override fun newImageLoader(context: PlatformContext): ImageLoader =
+        ImageLoader.Builder(context)
+            .components { add(VideoFrameDecoder.Factory()) }
+            .crossfade(true)
+            .build()
+}

@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">PullClip</string>
+    <string name="share_target_label">Download with PullClip</string>
+
+    <string name="home">Home</string>
+    <string name="downloads">Downloads</string>
+    <string name="player_title">Player</string>
+
+    <string name="link_placeholder">Paste or type a media link</string>
+    <string name="paste_link">Paste link</string>
+    <string name="download">Download</string>
+    <string name="clear">Clear</string>
+    <string name="clipboard_found">Link found on your clipboard</string>
+    <string name="use_link">Use</string>
+    <string name="dismiss">Dismiss</string>
+
+    <string name="quick_actions">Quick actions</string>
+    <string name="how_to_download">How to download</string>
+    <string name="open_browser">Open browser</string>
+    <string name="saved_downloads">Saved downloads</string>
+    <string name="faq">FAQ</string>
+    <string name="recent_downloads">Recent downloads</string>
+    <string name="see_all">See all</string>
+
+    <string name="empty_recent_title">Nothing downloaded yet</string>
+    <string name="empty_recent_body">Paste a link above, or share one to PullClip from your browser.</string>
+    <string name="empty_downloads_title">Your downloads live here</string>
+    <string name="empty_downloads_body">Finished files are saved to Movies, Music or Download → PullClip on your phone.</string>
+    <string name="empty_filter_title">Nothing in this category</string>
+    <string name="empty_filter_body">Try another filter.</string>
+    <string name="filter_all">All</string>
+    <string name="filter_video">Video</string>
+    <string name="filter_audio">Audio</string>
+    <string name="filter_other">Other</string>
+
+    <string name="from_host">from %1$s</string>
+    <string name="queued">Queued</string>
+    <string name="downloading">Downloading…</string>
+    <string name="download_complete">Download completed</string>
+    <string name="download_failed">Download failed</string>
+    <string name="cancelled">Cancelled</string>
+    <string name="still_downloading">Still downloading. It will be playable once it finishes.</string>
+    <string name="download_missing">This download no longer exists.</string>
+
+    <string name="play">Play</string>
+    <string name="open">Open</string>
+    <string name="open_with">Open with</string>
+    <string name="retry">Retry</string>
+    <string name="cancel">Cancel</string>
+    <string name="pause">Pause</string>
+    <string name="download_again">Download again</string>
+    <string name="resumed_download">Resumed your paused download</string>
+    <string name="resume">Resume</string>
+    <string name="paused">Paused</string>
+    <string name="paused_not_ready">Paused. Resume it to finish the download and play it.</string>
+    <string name="delete">Delete</string>
+    <string name="share">Share</string>
+    <string name="back">Back</string>
+    <string name="more_options">More options</string>
+    <string name="no_app_found">No app on this device can open that.</string>
+    <string name="delete_title">Delete this download?</string>
+    <string name="delete_body">The file is removed from your phone as well as from this list.</string>
+
+    <string name="notification_channel_downloads">Downloads</string>
+
+    <string name="howto_1_title">1. Copy a link</string>
+    <string name="howto_1_body">Copy the link of a video or post (TikTok, Instagram, YouTube and many more) or of a media file, from your browser or any app.</string>
+    <string name="howto_2_title">2. Paste it here, or share it</string>
+    <string name="howto_2_body">Come back to PullClip and tap Paste link. Or skip the copying: use your browser\'s Share menu and pick PullClip.</string>
+    <string name="howto_3_title">3. Tap Download</string>
+    <string name="howto_3_body">The download keeps going in the background with a notification. When it finishes you can play it here or find it in your gallery or music app.</string>
+
+    <string name="howto_4_title">Faster: the Quick Settings tile</string>
+    <string name="howto_4_body">Add the \"Download link\" tile to Quick Settings. After copying a link, pull down the shade and tap the tile: the download starts without opening the app.</string>
+    <string name="add_tile">Add Quick Settings tile</string>
+
+    <string name="tile_label">Download link</string>
+    <string name="tile_subtitle">From clipboard</string>
+    <string name="tile_no_link">No link on the clipboard. Copy one first.</string>
+    <string name="tile_starting">Downloading from %1$s…</string>
+
+    <string name="faq_1_q">Which links work?</string>
+    <string name="faq_1_a">Links that point straight at a file (video, audio, image or document) work right away. TikTok, Instagram, YouTube, X, Reddit and many other sites work too, photo posts included: PullClip finds the files right on your phone. YouTube videos come in lower quality, often 360p.</string>
+    <string name="faq_2_q">Where are my files saved?</string>
+    <string name="faq_2_a">Videos go to Movies/PullClip, audio to Music/PullClip, images to Pictures/PullClip and everything else to Download/PullClip.</string>
+    <string name="faq_3_q">Why doesn\'t PullClip see what I copied right away?</string>
+    <string name="faq_3_a">Android only lets the app on screen read the clipboard. PullClip checks when you come back to it, and Android may show a short \"pasted\" notice when it does.</string>
+    <string name="faq_4_q">Can I download anything?</string>
+    <string name="faq_4_a">Only download content you own or have permission to save. Many sites\' terms forbid downloading their videos.</string>
+
+    <!-- Home messages -->
+    <string name="shared_text_no_link">The shared text has no link in it.</string>
+    <string name="clipboard_no_link">There\'s no link on the clipboard.</string>
+    <!-- Shown as a percentage of a download, e.g. 42% -->
+    <string name="percent">%1$d%%</string>
+
+    <!-- Why a download couldn't start -->
+    <string name="error_invalid_link">That doesn\'t look like a web link.</string>
+    <!-- %1$s is the content type the server reported, e.g. text/html -->
+    <string name="error_not_media">This link opens a web page (%1$s), not a media file. Use a direct link to the file.</string>
+    <string name="error_unreachable">Couldn\'t reach the link. Check your connection and try again.</string>
+    <!-- %1$d is the HTTP status code, e.g. 404 -->
+    <string name="error_http">The server answered with an error (%1$d).</string>
+    <string name="error_already_downloading">This link is already downloading.</string>
+    <string name="error_already_downloaded">You\'ve already downloaded this file.</string>
+    <!-- %1$s is the file size, %2$s the free space, e.g. 1.2 GB and 300.0 MB -->
+    <string name="error_not_enough_space">Not enough storage: this file needs %1$s, and %2$s is free.</string>
+    <string name="error_start_failed">Couldn\'t start the download.</string>
+
+    <!-- Why a download is waiting or failed -->
+    <string name="note_server_busy">Server busy. Retrying…</string>
+    <string name="note_connection_lost">Connection lost. Retrying…</string>
+    <string name="note_waiting_to_resume">Waiting to resume…</string>
+    <string name="note_storage_full">Your storage is full. Free up space, then tap Retry.</string>
+    <string name="note_unexpected_range">The server sent an unexpected range.</string>
+    <string name="note_no_data">The server sent no data.</string>
+    <string name="note_network_failed">The connection kept dropping. Tap Retry to continue.</string>
+    <string name="note_unexpected">Something went wrong. Tap Retry to try again.</string>
+
+    <!-- Finding the video behind a link (yt-dlp, on the phone) -->
+    <string name="extract_login">This post can only be seen when logged in, so it can\'t be downloaded.</string>
+    <string name="extract_private">This post is private, so it can\'t be downloaded.</string>
+    <string name="extract_age">This video is age-restricted, so it can\'t be downloaded.</string>
+    <string name="extract_region">This video isn\'t available in your country.</string>
+    <string name="extract_unavailable">Couldn\'t find a video at this link. It may have been deleted.</string>
+    <string name="extract_rate_limited">The site is limiting requests right now. Try again in a few minutes.</string>
+    <string name="extract_no_file">This post has nothing PullClip can save. Live streams aren\'t supported.</string>
+    <string name="extract_unsupported">PullClip can\'t download from this link.</string>
+    <string name="extract_other">Couldn\'t get the video from this link. Sites change often: updating yt-dlp in Settings usually fixes this.</string>
+    <string name="open_settings">Settings</string>
+    <plurals name="downloads_started">
+        <item quantity="one">Download started</item>
+        <item quantity="other">%d downloads started</item>
+    </plurals>
+
+    <!-- Settings -->
+    <string name="settings">Settings</string>
+    <string name="settings_extractor_title">Downloader</string>
+    <string name="settings_extractor_body">PullClip uses yt-dlp, running on this phone, to find the video in links from TikTok, Instagram, YouTube, X, Reddit and many other sites. Sites change often, so PullClip updates yt-dlp by itself once a week. If downloads from a site stop working, update it now.</string>
+    <!-- %1$s is a yt-dlp version, e.g. 2025.11.12 -->
+    <string name="settings_version">yt-dlp %1$s</string>
+    <string name="settings_version_loading">Getting yt-dlp ready…</string>
+    <string name="settings_version_unavailable">yt-dlp couldn\'t start on this phone. Direct file links still work.</string>
+    <string name="settings_update">Update yt-dlp</string>
+    <!-- %1$s is a yt-dlp version -->
+    <string name="settings_updated">Updated to %1$s.</string>
+    <!-- %1$s is a yt-dlp version -->
+    <string name="settings_up_to_date">Already up to date (%1$s).</string>
+    <string name="settings_update_failed">Couldn\'t update. Check your internet connection and try again.</string>
+    <string name="settings_privacy">Links are read on this phone and sent only to the site they belong to. YouTube videos come in the best quality available as a single file, often 360p.</string>
+</resources>

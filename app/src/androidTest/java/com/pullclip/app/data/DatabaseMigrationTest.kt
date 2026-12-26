@@ -1,0 +1,126 @@
+package com.pullclip.app.data
+
+import androidx.room.Room
+import androidx.room.testing.MigrationTestHelper
+import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.pullclip.app.data.db.PullClipDatabase
+import com.pullclip.app.data.db.toDomain
+import com.pullclip.app.domain.model.DownloadStatus
+import com.pullclip.app.domain.model.MediaKind
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * Upgrades real databases from every exported schema (app/schemas) and checks that
+ * people's download history survives. Add a test here with each new migration.
+ */
+@RunWith(AndroidJUnit4::class)
+class DatabaseMigrationTest {
+
+    @get:Rule
+    val helper = MigrationTestHelper(
+        InstrumentationRegistry.getInstrumentation(),
+        PullClipDatabase::class.java,
+    )
+
+    @Test
+    fun migrate1To2_keepsRowsAndAddsEmptyResumeValidator() {
+        helper.createDatabase(DB_NAME, 1).use { db ->
+            insertV1Row(db, id = 1, status = "COMPLETED", contentUri = "content://media/external/video/media/7")
+            insertV1Row(db, id = 2, status = "RUNNING", contentUri = null)
+        }
+
+        // Validates the result against 2.json: columns, types, nullability and indices.
+        val db = helper.runMigrationsAndValidate(DB_NAME, 2, true, PullClipDatabase.MIGRATION_1_2)
+
+        db.query("SELECT id, title, status, downloadedBytes, contentUri, resumeValidator FROM downloads ORDER BY id").use { c ->
+            assertEquals(2, c.count)
+            c.moveToFirst()
+            assertEquals(1L, c.getLong(0))
+            assertEquals("Clip 1", c.getString(1))
+            assertEquals("COMPLETED", c.getString(2))
+            assertEquals(512L, c.getLong(3))
+            assertEquals("content://media/external/video/media/7", c.getString(4))
+            assertNull(c.getString(5))
+            c.moveToNext()
+            assertEquals("RUNNING", c.getString(2))
+            assertNull(c.getString(4))
+            assertNull(c.getString(5))
+        }
+
+        // The new column is writable after the upgrade.
+        db.execSQL("UPDATE downloads SET resumeValidator = '\"abc\"' WHERE id = 2")
+        db.query("SELECT resumeValidator FROM downloads WHERE id = 2").use { c ->
+            c.moveToFirst()
+            assertEquals("\"abc\"", c.getString(0))
+        }
+        db.close()
+    }
+
+    @Test
+    fun migrate2To3_keepsRowsAndAddsOrigin() {
+        helper.createDatabase(DB_NAME, 2).use { db ->
+            insertV1Row(db, id = 3, status = "PAUSED", contentUri = null)
+            db.execSQL("UPDATE downloads SET resumeValidator = 'v' WHERE id = 3")
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 3, true, PullClipDatabase.MIGRATION_2_3)
+
+        db.query("SELECT title, status, resumeValidator, originUrl, originIndex FROM downloads").use { c ->
+            c.moveToFirst()
+            assertEquals("Clip 3", c.getString(0))
+            assertEquals("PAUSED", c.getString(1))
+            assertEquals("v", c.getString(2))
+            assertNull(c.getString(3))
+            assertEquals(0, c.getInt(4))
+        }
+        db.close()
+    }
+
+    /** Opens an old database the way the app does, so a missing migration fails here, not for users. */
+    @Test
+    fun appOpensVersion1DatabaseWithItsMigrations() = runTest {
+        helper.createDatabase(DB_NAME, 1).use { db ->
+            insertV1Row(db, id = 5, status = "FAILED", contentUri = null)
+        }
+
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val room = Room.databaseBuilder(context, PullClipDatabase::class.java, DB_NAME)
+            .addMigrations(*PullClipDatabase.ALL_MIGRATIONS)
+            .build()
+        helper.closeWhenFinished(room)
+
+        val download = room.downloadDao().get(5)!!.toDomain()
+        assertEquals("Clip 5", download.title)
+        assertEquals(DownloadStatus.FAILED, download.status)
+        assertEquals(MediaKind.VIDEO, download.kind)
+        assertEquals(1_024L, download.totalBytes)
+        assertEquals(512L, download.downloadedBytes)
+    }
+
+    private fun insertV1Row(
+        db: SupportSQLiteDatabase,
+        id: Long,
+        status: String,
+        contentUri: String?,
+    ) {
+        db.execSQL(
+            """
+            INSERT INTO downloads (id, sourceUrl, title, fileName, mimeType, kind, totalBytes,
+                downloadedBytes, status, contentUri, durationMs, errorMessage, createdAt)
+            VALUES (?, ?, ?, ?, 'video/mp4', 'VIDEO', 1024, 512, ?, ?, NULL, NULL, 1700000000000)
+            """.trimIndent(),
+            arrayOf<Any?>(id, "https://example.com/clip$id.mp4", "Clip $id", "clip$id.mp4", status, contentUri),
+        )
+    }
+
+    private companion object {
+        const val DB_NAME = "migration-test"
+    }
+}

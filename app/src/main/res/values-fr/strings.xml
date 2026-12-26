@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_target_label">Télécharger avec PullClip</string>
+
+    <string name="home">Accueil</string>
+    <string name="downloads">Téléchargements</string>
+    <string name="player_title">Lecteur</string>
+
+    <string name="link_placeholder">Collez ou saisissez un lien</string>
+    <string name="paste_link">Coller le lien</string>
+    <string name="download">Télécharger</string>
+    <string name="clear">Effacer</string>
+    <string name="clipboard_found">Lien trouvé dans le presse-papiers</string>
+    <string name="use_link">Utiliser</string>
+    <string name="dismiss">Ignorer</string>
+
+    <string name="quick_actions">Raccourcis</string>
+    <string name="how_to_download">Comment télécharger</string>
+    <string name="open_browser">Ouvrir le navigateur</string>
+    <string name="saved_downloads">Téléchargements enregistrés</string>
+    <string name="faq">FAQ</string>
+    <string name="recent_downloads">Téléchargements récents</string>
+    <string name="see_all">Tout voir</string>
+
+    <string name="empty_recent_title">Aucun téléchargement pour l\'instant</string>
+    <string name="empty_recent_body">Collez un lien ci-dessus, ou partagez-en un vers PullClip depuis votre navigateur.</string>
+    <string name="empty_downloads_title">Vos téléchargements s\'affichent ici</string>
+    <string name="empty_downloads_body">Les fichiers terminés sont enregistrés dans Movies, Music ou Download → PullClip sur votre téléphone.</string>
+    <string name="empty_filter_title">Rien dans cette catégorie</string>
+    <string name="empty_filter_body">Essayez un autre filtre.</string>
+    <string name="filter_all">Tout</string>
+    <string name="filter_video">Vidéo</string>
+    <string name="filter_audio">Audio</string>
+    <string name="filter_other">Autre</string>
+
+    <string name="from_host">depuis %1$s</string>
+    <string name="queued">En attente</string>
+    <string name="downloading">Téléchargement…</string>
+    <string name="download_complete">Téléchargement terminé</string>
+    <string name="download_failed">Échec du téléchargement</string>
+    <string name="cancelled">Annulé</string>
+    <string name="still_downloading">Téléchargement en cours. Vous pourrez le lire une fois terminé.</string>
+    <string name="download_missing">Ce téléchargement n\'existe plus.</string>
+
+    <string name="play">Lire</string>
+    <string name="open">Ouvrir</string>
+    <string name="open_with">Ouvrir avec</string>
+    <string name="retry">Réessayer</string>
+    <string name="cancel">Annuler</string>
+    <string name="pause">Pause</string>
+    <string name="download_again">Télécharger à nouveau</string>
+    <string name="resumed_download">Votre téléchargement en pause a repris</string>
+    <string name="resume">Reprendre</string>
+    <string name="paused">En pause</string>
+    <string name="paused_not_ready">En pause. Reprenez-le pour terminer le téléchargement et le lire.</string>
+    <string name="delete">Supprimer</string>
+    <string name="share">Partager</string>
+    <string name="back">Retour</string>
+    <string name="more_options">Plus d\'options</string>
+    <string name="no_app_found">Aucune application de cet appareil ne peut ouvrir ce fichier.</string>
+    <string name="delete_title">Supprimer ce téléchargement ?</string>
+    <string name="delete_body">Le fichier est supprimé de votre téléphone et de cette liste.</string>
+
+    <string name="notification_channel_downloads">Téléchargements</string>
+
+    <string name="howto_1_title">1. Copiez un lien</string>
+    <string name="howto_1_body">Copiez le lien d\'une vidéo ou d\'une publication (TikTok, Instagram, YouTube et bien d\'autres) ou d\'un fichier multimédia, depuis votre navigateur ou n\'importe quelle application.</string>
+    <string name="howto_2_title">2. Collez-le ici, ou partagez-le</string>
+    <string name="howto_2_body">Revenez dans PullClip et appuyez sur Coller le lien. Ou évitez la copie : utilisez le menu Partager de votre navigateur et choisissez PullClip.</string>
+    <string name="howto_3_title">3. Appuyez sur Télécharger</string>
+    <string name="howto_3_body">Le téléchargement continue en arrière-plan avec une notification. Une fois terminé, vous pouvez le lire ici ou le retrouver dans votre galerie ou votre application de musique.</string>
+
+    <string name="howto_4_title">Plus rapide : la vignette Réglages rapides</string>
+    <string name="howto_4_body">Ajoutez la vignette « Télécharger le lien » aux Réglages rapides. Après avoir copié un lien, déroulez le volet et appuyez sur la vignette : le téléchargement démarre sans ouvrir l\'application.</string>
+    <string name="add_tile">Ajouter la vignette</string>
+
+    <string name="tile_label">Télécharger le lien</string>
+    <string name="tile_subtitle">Depuis le presse-papiers</string>
+    <string name="tile_no_link">Aucun lien dans le presse-papiers. Copiez-en un d\'abord.</string>
+    <string name="tile_starting">Téléchargement depuis %1$s…</string>
+
+    <string name="faq_1_q">Quels liens fonctionnent ?</string>
+    <string name="faq_1_a">Les liens qui pointent directement vers un fichier (vidéo, audio, image ou document) fonctionnent tout de suite. TikTok, Instagram, YouTube, X, Reddit et bien d\'autres sites fonctionnent aussi, publications photo comprises : PullClip trouve les fichiers directement sur votre téléphone. Les vidéos YouTube sont en qualité réduite, souvent 360p.</string>
+    <string name="faq_2_q">Où sont enregistrés mes fichiers ?</string>
+    <string name="faq_2_a">Les vidéos vont dans Movies/PullClip, l\'audio dans Music/PullClip, les images dans Pictures/PullClip et tout le reste dans Download/PullClip.</string>
+    <string name="faq_3_q">Pourquoi PullClip ne voit-il pas tout de suite ce que j\'ai copié ?</string>
+    <string name="faq_3_a">Android ne laisse que l\'application affichée à l\'écran lire le presse-papiers. PullClip vérifie quand vous y revenez, et Android peut alors afficher un bref message « collé ».</string>
+    <string name="faq_4_q">Puis-je tout télécharger ?</string>
+    <string name="faq_4_a">Ne téléchargez que des contenus qui vous appartiennent ou que vous avez le droit d\'enregistrer. Les conditions de nombreux sites interdisent de télécharger leurs vidéos.</string>
+
+    <string name="shared_text_no_link">Le texte partagé ne contient aucun lien.</string>
+    <string name="clipboard_no_link">Il n\'y a aucun lien dans le presse-papiers.</string>
+    <string name="percent">%1$d %%</string>
+
+    <string name="error_invalid_link">Cela ne ressemble pas à un lien web.</string>
+    <string name="error_not_media">Ce lien ouvre une page web (%1$s), pas un fichier multimédia. Utilisez un lien direct vers le fichier.</string>
+    <string name="error_unreachable">Impossible d\'accéder au lien. Vérifiez votre connexion et réessayez.</string>
+    <string name="error_http">Le serveur a répondu par une erreur (%1$d).</string>
+    <string name="error_already_downloading">Ce lien est déjà en cours de téléchargement.</string>
+    <string name="error_already_downloaded">Vous avez déjà téléchargé ce fichier.</string>
+    <string name="error_not_enough_space">Espace insuffisant : ce fichier nécessite %1$s et il reste %2$s.</string>
+    <string name="error_start_failed">Impossible de démarrer le téléchargement.</string>
+
+    <string name="note_server_busy">Serveur occupé. Nouvelle tentative…</string>
+    <string name="note_connection_lost">Connexion perdue. Nouvelle tentative…</string>
+    <string name="note_waiting_to_resume">En attente de reprise…</string>
+    <string name="note_storage_full">Votre stockage est plein. Libérez de l\'espace, puis appuyez sur Réessayer.</string>
+    <string name="note_unexpected_range">Le serveur a envoyé une plage inattendue.</string>
+    <string name="note_no_data">Le serveur n\'a envoyé aucune donnée.</string>
+    <string name="note_network_failed">La connexion n\'a cessé de se couper. Appuyez sur Réessayer pour continuer.</string>
+    <string name="note_unexpected">Une erreur s\'est produite. Appuyez sur Réessayer.</string>
+
+    <string name="extract_login">Cette publication n\'est visible qu\'une fois connecté, elle ne peut donc pas être téléchargée.</string>
+    <string name="extract_private">Cette publication est privée, elle ne peut donc pas être téléchargée.</string>
+    <string name="extract_age">Cette vidéo est soumise à une limite d\'âge, elle ne peut donc pas être téléchargée.</string>
+    <string name="extract_region">Cette vidéo n\'est pas disponible dans votre pays.</string>
+    <string name="extract_unavailable">Aucune vidéo trouvée à ce lien. Elle a peut-être été supprimée.</string>
+    <string name="extract_rate_limited">Le site limite les requêtes en ce moment. Réessayez dans quelques minutes.</string>
+    <string name="extract_no_file">Cette publication ne contient rien que PullClip puisse enregistrer. Les diffusions en direct ne sont pas prises en charge.</string>
+    <string name="extract_unsupported">PullClip ne peut pas télécharger depuis ce lien.</string>
+    <string name="extract_other">Impossible de récupérer la vidéo de ce lien. Les sites changent souvent : mettre à jour yt-dlp dans les Paramètres règle généralement le problème.</string>
+    <string name="open_settings">Paramètres</string>
+    <plurals name="downloads_started">
+        <item quantity="one">%d téléchargement lancé</item>
+        <item quantity="many">%d téléchargements lancés</item>
+        <item quantity="other">%d téléchargements lancés</item>
+    </plurals>
+
+    <string name="settings">Paramètres</string>
+    <string name="settings_extractor_title">Téléchargeur</string>
+    <string name="settings_extractor_body">PullClip utilise yt-dlp, directement sur ce téléphone, pour trouver la vidéo dans les liens de TikTok, Instagram, YouTube, X, Reddit et bien d\'autres sites. Les sites changent souvent, alors PullClip met à jour yt-dlp tout seul une fois par semaine. Si les téléchargements depuis un site ne fonctionnent plus, mettez-le à jour maintenant.</string>
+    <string name="settings_version">yt-dlp %1$s</string>
+    <string name="settings_version_loading">Préparation de yt-dlp…</string>
+    <string name="settings_version_unavailable">yt-dlp n\'a pas pu démarrer sur ce téléphone. Les liens directs vers des fichiers fonctionnent toujours.</string>
+    <string name="settings_update">Mettre à jour yt-dlp</string>
+    <string name="settings_updated">Mis à jour vers la version %1$s.</string>
+    <string name="settings_up_to_date">Déjà à jour (%1$s).</string>
+    <string name="settings_update_failed">Échec de la mise à jour. Vérifiez votre connexion Internet et réessayez.</string>
+    <string name="settings_privacy">Les liens sont lus sur ce téléphone et envoyés uniquement au site auquel ils appartiennent. Les vidéos YouTube sont dans la meilleure qualité disponible en un seul fichier, souvent 360p.</string>
+</resources>

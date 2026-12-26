@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_target_label">Pakua kwa PullClip</string>
+
+    <string name="home">Mwanzo</string>
+    <string name="downloads">Vipakuliwa</string>
+    <string name="player_title">Kicheza</string>
+
+    <string name="link_placeholder">Bandika au andika kiungo</string>
+    <string name="paste_link">Bandika kiungo</string>
+    <string name="download">Pakua</string>
+    <string name="clear">Futa</string>
+    <string name="clipboard_found">Kiungo kimepatikana kwenye ubao wa kunakili</string>
+    <string name="use_link">Tumia</string>
+    <string name="dismiss">Ondoa</string>
+
+    <string name="quick_actions">Vitendo vya haraka</string>
+    <string name="how_to_download">Jinsi ya kupakua</string>
+    <string name="open_browser">Fungua kivinjari</string>
+    <string name="saved_downloads">Vipakuliwa vilivyohifadhiwa</string>
+    <string name="faq">Maswali</string>
+    <string name="recent_downloads">Vipakuliwa vya hivi karibuni</string>
+    <string name="see_all">Ona vyote</string>
+
+    <string name="empty_recent_title">Bado hujapakua chochote</string>
+    <string name="empty_recent_body">Bandika kiungo hapo juu, au kishiriki kwa PullClip kutoka kwenye kivinjari chako.</string>
+    <string name="empty_downloads_title">Vipakuliwa vyako vinakaa hapa</string>
+    <string name="empty_downloads_body">Faili zilizokamilika huhifadhiwa kwenye Movies, Music au Download → PullClip kwenye simu yako.</string>
+    <string name="empty_filter_title">Hakuna kitu katika aina hii</string>
+    <string name="empty_filter_body">Jaribu kichujio kingine.</string>
+    <string name="filter_all">Vyote</string>
+    <string name="filter_video">Video</string>
+    <string name="filter_audio">Sauti</string>
+    <string name="filter_other">Nyingine</string>
+
+    <string name="from_host">kutoka %1$s</string>
+    <string name="queued">Kwenye foleni</string>
+    <string name="downloading">Inapakua…</string>
+    <string name="download_complete">Upakuaji umekamilika</string>
+    <string name="download_failed">Upakuaji umeshindikana</string>
+    <string name="cancelled">Imeghairiwa</string>
+    <string name="still_downloading">Bado inapakua. Utaweza kuicheza ikikamilika.</string>
+    <string name="download_missing">Upakuaji huu haupo tena.</string>
+
+    <string name="play">Cheza</string>
+    <string name="open">Fungua</string>
+    <string name="open_with">Fungua kwa</string>
+    <string name="retry">Jaribu tena</string>
+    <string name="cancel">Ghairi</string>
+    <string name="pause">Sitisha</string>
+    <string name="download_again">Pakua tena</string>
+    <string name="resumed_download">Upakuaji wako uliositishwa umeendelea</string>
+    <string name="resume">Endelea</string>
+    <string name="paused">Imesitishwa</string>
+    <string name="paused_not_ready">Imesitishwa. Iendeleze ili kumaliza upakuaji na kuicheza.</string>
+    <string name="delete">Futa</string>
+    <string name="share">Shiriki</string>
+    <string name="back">Rudi</string>
+    <string name="more_options">Chaguo zaidi</string>
+    <string name="no_app_found">Hakuna programu kwenye kifaa hiki inayoweza kufungua hiyo.</string>
+    <string name="delete_title">Ufute upakuaji huu?</string>
+    <string name="delete_body">Faili itaondolewa kwenye simu yako na pia kwenye orodha hii.</string>
+
+    <string name="notification_channel_downloads">Vipakuliwa</string>
+
+    <string name="howto_1_title">1. Nakili kiungo</string>
+    <string name="howto_1_body">Nakili kiungo cha video au chapisho (TikTok, Instagram, YouTube na vingine vingi) au cha faili ya midia, kutoka kwenye kivinjari chako au programu yoyote.</string>
+    <string name="howto_2_title">2. Kibandike hapa, au kishiriki</string>
+    <string name="howto_2_body">Rudi kwenye PullClip na ugonge Bandika kiungo. Au usinakili kabisa: tumia menyu ya Shiriki ya kivinjari chako na uchague PullClip.</string>
+    <string name="howto_3_title">3. Gonga Pakua</string>
+    <string name="howto_3_body">Upakuaji unaendelea chinichini pamoja na arifa. Ukikamilika unaweza kuucheza hapa au kuupata kwenye matunzio au programu yako ya muziki.</string>
+
+    <string name="howto_4_title">Haraka zaidi: kigae cha Mipangilio ya Haraka</string>
+    <string name="howto_4_body">Ongeza kigae cha \"Pakua kiungo\" kwenye Mipangilio ya Haraka. Baada ya kunakili kiungo, vuta chini paneli na ugonge kigae: upakuaji unaanza bila kufungua programu.</string>
+    <string name="add_tile">Ongeza kigae cha Mipangilio ya Haraka</string>
+
+    <string name="tile_label">Pakua kiungo</string>
+    <string name="tile_subtitle">Kutoka ubao wa kunakili</string>
+    <string name="tile_no_link">Hakuna kiungo kwenye ubao wa kunakili. Nakili kimoja kwanza.</string>
+    <string name="tile_starting">Inapakua kutoka %1$s…</string>
+
+    <string name="faq_1_q">Viungo gani vinafanya kazi?</string>
+    <string name="faq_1_a">Viungo vinavyoelekeza moja kwa moja kwenye faili (video, sauti, picha au hati) vinafanya kazi papo hapo. TikTok, Instagram, YouTube, X, Reddit na tovuti nyingine nyingi pia zinafanya kazi, pamoja na machapisho ya picha: PullClip hupata faili moja kwa moja kwenye simu yako. Video za YouTube huja kwa ubora wa chini, mara nyingi 360p.</string>
+    <string name="faq_2_q">Faili zangu huhifadhiwa wapi?</string>
+    <string name="faq_2_a">Video huenda Movies/PullClip, sauti Music/PullClip, picha Pictures/PullClip na kila kitu kingine Download/PullClip.</string>
+    <string name="faq_3_q">Kwa nini PullClip haioni papo hapo nilichonakili?</string>
+    <string name="faq_3_a">Android huruhusu tu programu iliyo kwenye skrini kusoma ubao wa kunakili. PullClip hukagua unaporudi kwake, na Android inaweza kuonyesha ujumbe mfupi wa \"imebandikwa\" inapofanya hivyo.</string>
+    <string name="faq_4_q">Je, ninaweza kupakua chochote?</string>
+    <string name="faq_4_a">Pakua tu maudhui unayomiliki au uliyo na ruhusa ya kuhifadhi. Masharti ya tovuti nyingi yanakataza kupakua video zao.</string>
+
+    <string name="shared_text_no_link">Maandishi yaliyoshirikiwa hayana kiungo.</string>
+    <string name="clipboard_no_link">Hakuna kiungo kwenye ubao wa kunakili.</string>
+    <string name="percent">%1$d%%</string>
+
+    <string name="error_invalid_link">Hicho hakionekani kama kiungo cha wavuti.</string>
+    <string name="error_not_media">Kiungo hiki kinafungua ukurasa wa wavuti (%1$s), si faili ya midia. Tumia kiungo cha moja kwa moja cha faili.</string>
+    <string name="error_unreachable">Imeshindwa kufikia kiungo. Kagua muunganisho wako kisha ujaribu tena.</string>
+    <string name="error_http">Seva imejibu kwa hitilafu (%1$d).</string>
+    <string name="error_already_downloading">Kiungo hiki tayari kinapakuliwa.</string>
+    <string name="error_already_downloaded">Tayari umepakua faili hii.</string>
+    <string name="error_not_enough_space">Nafasi haitoshi: faili hii inahitaji %1$s, na %2$s ndizo zilizo wazi.</string>
+    <string name="error_start_failed">Imeshindwa kuanza upakuaji.</string>
+
+    <string name="note_server_busy">Seva ina shughuli nyingi. Inajaribu tena…</string>
+    <string name="note_connection_lost">Muunganisho umekatika. Inajaribu tena…</string>
+    <string name="note_waiting_to_resume">Inasubiri kuendelea…</string>
+    <string name="note_storage_full">Hifadhi yako imejaa. Ondoa vitu ili kupata nafasi, kisha ugonge Jaribu tena.</string>
+    <string name="note_unexpected_range">Seva imetuma sehemu isiyotarajiwa.</string>
+    <string name="note_no_data">Seva haikutuma data yoyote.</string>
+    <string name="note_network_failed">Muunganisho uliendelea kukatika. Gonga Jaribu tena ili kuendelea.</string>
+    <string name="note_unexpected">Hitilafu imetokea. Gonga Jaribu tena.</string>
+
+    <string name="extract_login">Chapisho hili linaonekana tu ukiwa umeingia kwenye akaunti, kwa hiyo haliwezi kupakuliwa.</string>
+    <string name="extract_private">Chapisho hili ni la faragha, kwa hiyo haliwezi kupakuliwa.</string>
+    <string name="extract_age">Video hii ina kikomo cha umri, kwa hiyo haiwezi kupakuliwa.</string>
+    <string name="extract_region">Video hii haipatikani katika nchi yako.</string>
+    <string name="extract_unavailable">Hakuna video iliyopatikana kwenye kiungo hiki. Huenda imefutwa.</string>
+    <string name="extract_rate_limited">Tovuti inapunguza maombi kwa sasa. Jaribu tena baada ya dakika chache.</string>
+    <string name="extract_no_file">Chapisho hili halina kitu ambacho PullClip inaweza kuhifadhi. Matangazo ya moja kwa moja hayatumiki.</string>
+    <string name="extract_unsupported">PullClip haiwezi kupakua kutoka kiungo hiki.</string>
+    <string name="extract_other">Imeshindwa kupata video kutoka kiungo hiki. Tovuti hubadilika mara kwa mara: kusasisha yt-dlp kwenye Mipangilio kwa kawaida hutatua hili.</string>
+    <string name="open_settings">Mipangilio</string>
+    <plurals name="downloads_started">
+        <item quantity="one">Upakuaji umeanza</item>
+        <item quantity="other">Vipakuliwa %d vimeanza</item>
+    </plurals>
+
+    <string name="settings">Mipangilio</string>
+    <string name="settings_extractor_title">Kipakuzi</string>
+    <string name="settings_extractor_body">PullClip hutumia yt-dlp, inayoendeshwa kwenye simu hii, kupata video katika viungo vya TikTok, Instagram, YouTube, X, Reddit na tovuti nyingine nyingi. Tovuti hubadilika mara kwa mara, kwa hiyo PullClip husasisha yt-dlp yenyewe mara moja kwa wiki. Ikiwa upakuaji kutoka tovuti fulani utaacha kufanya kazi, isasishe sasa.</string>
+    <string name="settings_version">yt-dlp %1$s</string>
+    <string name="settings_version_loading">Inaandaa yt-dlp…</string>
+    <string name="settings_version_unavailable">yt-dlp imeshindwa kuanza kwenye simu hii. Viungo vya moja kwa moja vya faili bado vinafanya kazi.</string>
+    <string name="settings_update">Sasisha yt-dlp</string>
+    <string name="settings_updated">Imesasishwa hadi %1$s.</string>
+    <string name="settings_up_to_date">Tayari ni toleo jipya (%1$s).</string>
+    <string name="settings_update_failed">Imeshindwa kusasisha. Kagua muunganisho wako wa intaneti kisha ujaribu tena.</string>
+    <string name="settings_privacy">Viungo husomwa kwenye simu hii na kutumwa tu kwa tovuti vinakotoka. Video za YouTube huja kwa ubora bora unaopatikana kama faili moja, mara nyingi 360p.</string>
+</resources>

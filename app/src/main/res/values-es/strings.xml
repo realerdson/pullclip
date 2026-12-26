@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_target_label">Descargar con PullClip</string>
+
+    <string name="home">Inicio</string>
+    <string name="downloads">Descargas</string>
+    <string name="player_title">Reproductor</string>
+
+    <string name="link_placeholder">Pega o escribe un enlace</string>
+    <string name="paste_link">Pegar enlace</string>
+    <string name="download">Descargar</string>
+    <string name="clear">Borrar</string>
+    <string name="clipboard_found">Enlace encontrado en el portapapeles</string>
+    <string name="use_link">Usar</string>
+    <string name="dismiss">Descartar</string>
+
+    <string name="quick_actions">Accesos rápidos</string>
+    <string name="how_to_download">Cómo descargar</string>
+    <string name="open_browser">Abrir navegador</string>
+    <string name="saved_downloads">Descargas guardadas</string>
+    <string name="faq">Preguntas frecuentes</string>
+    <string name="recent_downloads">Descargas recientes</string>
+    <string name="see_all">Ver todo</string>
+
+    <string name="empty_recent_title">Aún no hay descargas</string>
+    <string name="empty_recent_body">Pega un enlace arriba o compártelo con PullClip desde tu navegador.</string>
+    <string name="empty_downloads_title">Aquí aparecen tus descargas</string>
+    <string name="empty_downloads_body">Los archivos terminados se guardan en Movies, Music o Download → PullClip en tu teléfono.</string>
+    <string name="empty_filter_title">No hay nada en esta categoría</string>
+    <string name="empty_filter_body">Prueba otro filtro.</string>
+    <string name="filter_all">Todo</string>
+    <string name="filter_video">Vídeo</string>
+    <string name="filter_audio">Audio</string>
+    <string name="filter_other">Otros</string>
+
+    <string name="from_host">de %1$s</string>
+    <string name="queued">En cola</string>
+    <string name="downloading">Descargando…</string>
+    <string name="download_complete">Descarga completada</string>
+    <string name="download_failed">Error en la descarga</string>
+    <string name="cancelled">Cancelada</string>
+    <string name="still_downloading">Todavía se está descargando. Podrás reproducirlo cuando termine.</string>
+    <string name="download_missing">Esta descarga ya no existe.</string>
+
+    <string name="play">Reproducir</string>
+    <string name="open">Abrir</string>
+    <string name="open_with">Abrir con</string>
+    <string name="retry">Reintentar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="pause">Pausar</string>
+    <string name="download_again">Descargar de nuevo</string>
+    <string name="resumed_download">Se reanudó tu descarga en pausa</string>
+    <string name="resume">Reanudar</string>
+    <string name="paused">En pausa</string>
+    <string name="paused_not_ready">En pausa. Reanúdala para terminar la descarga y reproducirla.</string>
+    <string name="delete">Eliminar</string>
+    <string name="share">Compartir</string>
+    <string name="back">Atrás</string>
+    <string name="more_options">Más opciones</string>
+    <string name="no_app_found">Ninguna aplicación de este dispositivo puede abrirlo.</string>
+    <string name="delete_title">¿Eliminar esta descarga?</string>
+    <string name="delete_body">El archivo se elimina de tu teléfono y de esta lista.</string>
+
+    <string name="notification_channel_downloads">Descargas</string>
+
+    <string name="howto_1_title">1. Copia un enlace</string>
+    <string name="howto_1_body">Copia el enlace de un vídeo o publicación (TikTok, Instagram, YouTube y muchos más) o de un archivo multimedia, desde tu navegador o cualquier aplicación.</string>
+    <string name="howto_2_title">2. Pégalo aquí o compártelo</string>
+    <string name="howto_2_body">Vuelve a PullClip y toca Pegar enlace. O sáltate el copiado: usa el menú Compartir de tu navegador y elige PullClip.</string>
+    <string name="howto_3_title">3. Toca Descargar</string>
+    <string name="howto_3_body">La descarga continúa en segundo plano con una notificación. Cuando termine, puedes reproducirla aquí o encontrarla en tu galería o tu aplicación de música.</string>
+
+    <string name="howto_4_title">Más rápido: el botón de Ajustes rápidos</string>
+    <string name="howto_4_body">Añade el botón \"Descargar enlace\" a los Ajustes rápidos. Después de copiar un enlace, desliza hacia abajo el panel y toca el botón: la descarga empieza sin abrir la aplicación.</string>
+    <string name="add_tile">Añadir botón de Ajustes rápidos</string>
+
+    <string name="tile_label">Descargar enlace</string>
+    <string name="tile_subtitle">Del portapapeles</string>
+    <string name="tile_no_link">No hay ningún enlace en el portapapeles. Copia uno primero.</string>
+    <string name="tile_starting">Descargando de %1$s…</string>
+
+    <string name="faq_1_q">¿Qué enlaces funcionan?</string>
+    <string name="faq_1_a">Los enlaces que apuntan directamente a un archivo (vídeo, audio, imagen o documento) funcionan al instante. TikTok, Instagram, YouTube, X, Reddit y muchos otros sitios también funcionan, incluidas las publicaciones de fotos: PullClip encuentra los archivos en tu propio teléfono. Los vídeos de YouTube llegan con menor calidad, a menudo 360p.</string>
+    <string name="faq_2_q">¿Dónde se guardan mis archivos?</string>
+    <string name="faq_2_a">Los vídeos van a Movies/PullClip, el audio a Music/PullClip, las imágenes a Pictures/PullClip y todo lo demás a Download/PullClip.</string>
+    <string name="faq_3_q">¿Por qué PullClip no ve al instante lo que copié?</string>
+    <string name="faq_3_a">Android solo deja leer el portapapeles a la aplicación que está en pantalla. PullClip lo comprueba cuando vuelves a ella, y Android puede mostrar un breve aviso de \"pegado\" al hacerlo.</string>
+    <string name="faq_4_q">¿Puedo descargar cualquier cosa?</string>
+    <string name="faq_4_a">Descarga solo contenido que sea tuyo o que tengas permiso para guardar. Las condiciones de muchos sitios prohíben descargar sus vídeos.</string>
+
+    <string name="shared_text_no_link">El texto compartido no contiene ningún enlace.</string>
+    <string name="clipboard_no_link">No hay ningún enlace en el portapapeles.</string>
+    <string name="percent">%1$d %%</string>
+
+    <string name="error_invalid_link">Eso no parece un enlace web.</string>
+    <string name="error_not_media">Este enlace abre una página web (%1$s), no un archivo multimedia. Usa un enlace directo al archivo.</string>
+    <string name="error_unreachable">No se pudo acceder al enlace. Revisa tu conexión y vuelve a intentarlo.</string>
+    <string name="error_http">El servidor respondió con un error (%1$d).</string>
+    <string name="error_already_downloading">Este enlace ya se está descargando.</string>
+    <string name="error_already_downloaded">Ya descargaste este archivo.</string>
+    <string name="error_not_enough_space">No hay espacio suficiente: este archivo necesita %1$s y quedan %2$s libres.</string>
+    <string name="error_start_failed">No se pudo iniciar la descarga.</string>
+
+    <string name="note_server_busy">Servidor ocupado. Reintentando…</string>
+    <string name="note_connection_lost">Se perdió la conexión. Reintentando…</string>
+    <string name="note_waiting_to_resume">Esperando para reanudar…</string>
+    <string name="note_storage_full">Tu almacenamiento está lleno. Libera espacio y toca Reintentar.</string>
+    <string name="note_unexpected_range">El servidor envió un rango inesperado.</string>
+    <string name="note_no_data">El servidor no envió datos.</string>
+    <string name="note_network_failed">La conexión se cortaba una y otra vez. Toca Reintentar para continuar.</string>
+    <string name="note_unexpected">Algo salió mal. Toca Reintentar para volver a intentarlo.</string>
+
+    <string name="extract_login">Esta publicación solo se puede ver con la sesión iniciada, así que no se puede descargar.</string>
+    <string name="extract_private">Esta publicación es privada, así que no se puede descargar.</string>
+    <string name="extract_age">Este vídeo tiene restricción de edad, así que no se puede descargar.</string>
+    <string name="extract_region">Este vídeo no está disponible en tu país.</string>
+    <string name="extract_unavailable">No se encontró ningún vídeo en este enlace. Puede que se haya eliminado.</string>
+    <string name="extract_rate_limited">El sitio está limitando las solicitudes en este momento. Vuelve a intentarlo en unos minutos.</string>
+    <string name="extract_no_file">Esta publicación no tiene nada que PullClip pueda guardar. No se admiten las transmisiones en directo.</string>
+    <string name="extract_unsupported">PullClip no puede descargar desde este enlace.</string>
+    <string name="extract_other">No se pudo obtener el vídeo de este enlace. Los sitios cambian a menudo: actualizar yt-dlp en Ajustes suele solucionarlo.</string>
+    <string name="open_settings">Ajustes</string>
+    <plurals name="downloads_started">
+        <item quantity="one">Descarga iniciada</item>
+        <item quantity="many">%d descargas iniciadas</item>
+        <item quantity="other">%d descargas iniciadas</item>
+    </plurals>
+
+    <string name="settings">Ajustes</string>
+    <string name="settings_extractor_title">Descargador</string>
+    <string name="settings_extractor_body">PullClip usa yt-dlp, que se ejecuta en este teléfono, para encontrar el vídeo en enlaces de TikTok, Instagram, YouTube, X, Reddit y muchos otros sitios. Los sitios cambian a menudo, así que PullClip actualiza yt-dlp por sí solo una vez a la semana. Si dejan de funcionar las descargas de un sitio, actualízalo ahora.</string>
+    <string name="settings_version">yt-dlp %1$s</string>
+    <string name="settings_version_loading">Preparando yt-dlp…</string>
+    <string name="settings_version_unavailable">yt-dlp no pudo iniciarse en este teléfono. Los enlaces directos a archivos siguen funcionando.</string>
+    <string name="settings_update">Actualizar yt-dlp</string>
+    <string name="settings_updated">Actualizado a %1$s.</string>
+    <string name="settings_up_to_date">Ya está actualizado (%1$s).</string>
+    <string name="settings_update_failed">No se pudo actualizar. Revisa tu conexión a Internet y vuelve a intentarlo.</string>
+    <string name="settings_privacy">Los enlaces se leen en este teléfono y solo se envían al sitio al que pertenecen. Los vídeos de YouTube llegan con la mejor calidad disponible en un solo archivo, a menudo 360p.</string>
+</resources>

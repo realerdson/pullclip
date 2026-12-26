@@ -1,0 +1,14 @@
+# Store text with LF line endings in the repository, whatever the machine.
+* text=auto eol=lf
+
+# Windows scripts need CRLF; the Unix launcher needs LF.
+*.bat text eol=crlf
+gradlew text eol=lf
+
+# Binary files: never touch.
+*.jar binary
+*.jpg binary
+*.png binary
+*.webp binary
+*.ttf binary
+*.otf binary
