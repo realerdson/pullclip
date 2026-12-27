@@ -18,6 +18,20 @@ import com.pullclip.app.domain.repository.LinkResolver
 import com.pullclip.app.domain.repository.StorageSpace
 import com.pullclip.app.data.settings.PrefsAppearancePreferences
 import com.pullclip.app.domain.repository.AppearancePreferences
+import com.pullclip.app.data.music.AndroidAudioEffects
+import com.pullclip.app.data.music.ITunesTrackInfo
+import com.pullclip.app.data.music.LocalArtworkRepository
+import com.pullclip.app.data.music.MediaControllerMusicPlayer
+import com.pullclip.app.data.music.MediaStoreMusicLibrary
+import com.pullclip.app.data.music.PrefsMusicPreferences
+import com.pullclip.app.data.music.RoomPlaylistRepository
+import com.pullclip.app.domain.repository.ArtworkRepository
+import com.pullclip.app.domain.repository.AudioEffects
+import com.pullclip.app.domain.repository.MusicLibrary
+import com.pullclip.app.domain.repository.MusicPlayer
+import com.pullclip.app.domain.repository.MusicPreferences
+import com.pullclip.app.domain.repository.PlaylistRepository
+import com.pullclip.app.domain.repository.TrackInfoLookup
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -35,4 +49,11 @@ abstract class RepositoryModule {
     @Binds abstract fun bindDownloadPreferences(impl: PrefsDownloadPreferences): DownloadPreferences
     @Binds abstract fun bindAppUpdates(impl: GitHubAppUpdates): AppUpdates
     @Binds abstract fun bindAppearancePreferences(impl: PrefsAppearancePreferences): AppearancePreferences
+    @Binds abstract fun bindMusicLibrary(impl: MediaStoreMusicLibrary): MusicLibrary
+    @Binds abstract fun bindPlaylistRepository(impl: RoomPlaylistRepository): PlaylistRepository
+    @Binds abstract fun bindTrackInfoLookup(impl: ITunesTrackInfo): TrackInfoLookup
+    @Binds abstract fun bindArtworkRepository(impl: LocalArtworkRepository): ArtworkRepository
+    @Binds abstract fun bindMusicPlayer(impl: MediaControllerMusicPlayer): MusicPlayer
+    @Binds abstract fun bindMusicPreferences(impl: PrefsMusicPreferences): MusicPreferences
+    @Binds abstract fun bindAudioEffects(impl: AndroidAudioEffects): AudioEffects
 }

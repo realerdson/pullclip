@@ -6,6 +6,7 @@ import androidx.work.WorkManager
 import com.pullclip.app.BuildConfig
 import com.pullclip.app.data.api.MediaApi
 import com.pullclip.app.data.db.DownloadDao
+import com.pullclip.app.data.db.MusicDao
 import com.pullclip.app.data.db.PullClipDatabase
 import dagger.Module
 import dagger.Provides
@@ -29,6 +30,9 @@ object DatabaseModule {
 
     @Provides
     fun provideDownloadDao(db: PullClipDatabase): DownloadDao = db.downloadDao()
+
+    @Provides
+    fun provideMusicDao(db: PullClipDatabase): MusicDao = db.musicDao()
 }
 
 @Module

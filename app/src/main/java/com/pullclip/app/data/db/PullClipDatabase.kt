@@ -5,9 +5,14 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [DownloadEntity::class], version = 6, exportSchema = true)
+@Database(
+    entities = [DownloadEntity::class, PlaylistEntity::class, PlaylistEntryEntity::class, FavouriteEntity::class, ArtworkEntity::class],
+    version = 7,
+    exportSchema = true,
+)
 abstract class PullClipDatabase : RoomDatabase() {
     abstract fun downloadDao(): DownloadDao
+    abstract fun musicDao(): MusicDao
 
     companion object {
         /** Adds the If-Range validator used to resume downloads. */
@@ -63,6 +68,27 @@ abstract class PullClipDatabase : RoomDatabase() {
             }
         }
 
-        val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+        /** The music player: playlists, favourites and the covers found for songs. */
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `playlists` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`name` TEXT NOT NULL, `createdAt` INTEGER NOT NULL)",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `playlist_entries` (`playlistId` INTEGER NOT NULL, `trackUri` TEXT NOT NULL, " +
+                        "`position` INTEGER NOT NULL, PRIMARY KEY(`playlistId`, `trackUri`), FOREIGN KEY(`playlistId`) " +
+                        "REFERENCES `playlists`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_playlist_entries_playlistId` ON `playlist_entries` (`playlistId`)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `favourites` (`trackUri` TEXT NOT NULL, `addedAt` INTEGER NOT NULL, PRIMARY KEY(`trackUri`))")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `artwork` (`trackKey` TEXT NOT NULL, `path` TEXT, `foundTitle` TEXT, " +
+                        "`foundArtist` TEXT, `foundAlbum` TEXT, `checkedAt` INTEGER NOT NULL, PRIMARY KEY(`trackKey`))",
+                )
+            }
+        }
+
+        val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
     }
 }

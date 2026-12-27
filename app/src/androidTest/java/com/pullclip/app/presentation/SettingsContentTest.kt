@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pullclip.app.domain.model.AppRelease
@@ -42,6 +43,7 @@ class SettingsContentTest {
                 onThemeModeChange = { calls += "theme $it" },
                 onCheckAppUpdate = { calls += "check" },
                 onDownloadRelease = { calls += "get ${it.version}" },
+                onOnlineCoversChange = { calls += "covers $it" },
             )
         }
     }
@@ -67,11 +69,17 @@ class SettingsContentTest {
         assertEquals(listOf("mp3 true"), calls)
     }
 
+    @Test fun onlineCoversSwitchReportsTheChange() {
+        show(SettingsUiState(isLoading = false, version = "2026.12.12", onlineCovers = true))
+        compose.onNodeWithText("Find covers online").performScrollTo().assertIsOn().performClick()
+        assertEquals(listOf("covers false"), calls)
+    }
+
     @Test fun showsTheYtDlpVersionAndUpdates() {
         show(SettingsUiState(isLoading = false, version = "2026.12.12", highQuality = false))
         compose.onNodeWithText("High quality (up to 1080p)").assertIsOff()
-        compose.onNodeWithText("yt-dlp 2026.12.12").assertIsDisplayed()
-        compose.onNodeWithText("Update yt-dlp").performClick()
+        compose.onNodeWithText("yt-dlp 2026.12.12").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Update yt-dlp").performScrollTo().performClick()
         assertEquals(listOf("update"), calls)
     }
 

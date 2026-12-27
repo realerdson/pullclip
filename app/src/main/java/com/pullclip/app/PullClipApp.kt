@@ -16,6 +16,8 @@ import com.pullclip.app.data.worker.KeepPartialFilesWorker
 import com.pullclip.app.data.worker.UpdateExtractorWorker
 import com.pullclip.app.data.worker.AppUpdateWorker
 import com.pullclip.app.domain.repository.AppUpdates
+import com.pullclip.app.domain.repository.ArtworkRepository
+import com.pullclip.app.presentation.util.TrackArtFetcher
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -28,6 +30,7 @@ class PullClipApp : Application(), Configuration.Provider, SingletonImageLoader.
     @Inject lateinit var extractor: YtDlpExtractor
     @Inject @ApplicationScope lateinit var appScope: CoroutineScope
     @Inject lateinit var appUpdates: AppUpdates
+    @Inject lateinit var artwork: ArtworkRepository
 
     /** On-demand WorkManager init (the default initializer is removed in the manifest) so workers get Hilt. */
     override val workManagerConfiguration: Configuration
@@ -43,10 +46,14 @@ class PullClipApp : Application(), Configuration.Provider, SingletonImageLoader.
         appScope.launch { runCatching { extractor.ensureReady() } }
     }
 
-    /** Coil with video-frame thumbnails for downloaded clips. */
+    /** Coil with video-frame thumbnails for downloaded clips, and covers for songs. */
     override fun newImageLoader(context: PlatformContext): ImageLoader =
         ImageLoader.Builder(context)
-            .components { add(VideoFrameDecoder.Factory()) }
+            .components {
+                add(VideoFrameDecoder.Factory())
+                add(TrackArtFetcher.Factory(artwork))
+                add(TrackArtFetcher.Key())
+            }
             .crossfade(true)
             .build()
 }

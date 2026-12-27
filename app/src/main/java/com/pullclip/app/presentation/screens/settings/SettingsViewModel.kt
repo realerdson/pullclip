@@ -8,6 +8,8 @@ import com.pullclip.app.domain.model.DownloadError
 import com.pullclip.app.domain.model.ThemeMode
 import com.pullclip.app.domain.repository.AppUpdates
 import com.pullclip.app.domain.repository.AppearancePreferences
+import com.pullclip.app.domain.repository.ArtworkRepository
+import com.pullclip.app.domain.repository.MusicPreferences
 import com.pullclip.app.domain.repository.DownloadPreferences
 import com.pullclip.app.domain.usecase.CheckAppUpdateUseCase
 import com.pullclip.app.domain.usecase.GetExtractorVersionUseCase
@@ -37,6 +39,8 @@ data class SettingsUiState(
     /** Audio only saves MP3 (converted on the phone) rather than the site's own sound. */
     val mp3: Boolean = false,
     val app: AppUpdateState = AppUpdateState(),
+    /** Look song covers up with the iTunes Search API when a file has none. */
+    val onlineCovers: Boolean = true,
 ) {
     val canUpdate: Boolean get() = !isLoading && !isUpdating && version != null
 }
@@ -60,6 +64,8 @@ class SettingsViewModel @Inject constructor(
     private val appearance: AppearancePreferences,
     private val checkAppUpdate: CheckAppUpdateUseCase,
     appUpdates: AppUpdates,
+    private val music: MusicPreferences,
+    private val artwork: ArtworkRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
@@ -67,6 +73,7 @@ class SettingsViewModel @Inject constructor(
             highQuality = preferences.options.value.highQuality,
             mp3 = preferences.options.value.mp3,
             themeMode = appearance.themeMode.value,
+            onlineCovers = music.onlineArtwork.value,
             app = AppUpdateState(isEnabled = appUpdates.isEnabled, currentVersion = appUpdates.currentVersion),
         ),
     )
@@ -90,6 +97,13 @@ class SettingsViewModel @Inject constructor(
     fun onMp3Change(value: Boolean) = preferences.setMp3(value)
 
     fun onThemeModeChange(mode: ThemeMode) = appearance.setThemeMode(mode)
+
+    /** Switched on: songs that had no cover are looked up again. */
+    fun onOnlineCoversChange(value: Boolean) {
+        music.setOnlineArtwork(value)
+        _state.update { it.copy(onlineCovers = value) }
+        if (value) viewModelScope.launch { artwork.forgetMisses() }
+    }
 
     fun onUpdate() {
         if (!_state.value.canUpdate) return

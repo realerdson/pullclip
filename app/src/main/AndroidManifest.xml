@@ -9,7 +9,15 @@
     <!-- Long downloads run as a foreground WorkManager job (dataSync type on Android 14+) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
-    <!-- No storage permission: files are written through MediaStore (Scoped Storage). -->
+    <!-- Music plays on in the background, with controls in the notification and on the lock screen -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Downloads are written through MediaStore (Scoped Storage) with no storage permission. These
+         are asked for only when the user wants the music player to list all songs on the phone,
+         not just PullClip's own. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
 
     <application
         android:name=".PullClipApp"
@@ -54,6 +62,19 @@
         <receiver
             android:name=".data.worker.RetryDownloadReceiver"
             android:exported="false" />
+
+        <!-- The music player: plays while the app is closed, controlled from the notification.
+             Exported so the system, headphones and car or watch controls can reach its media
+             session, as every media app's is; media3 checks who connects. -->
+        <service
+            android:name=".data.music.PlaybackService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
 
         <service
             android:name=".presentation.tile.ClipboardTileService"

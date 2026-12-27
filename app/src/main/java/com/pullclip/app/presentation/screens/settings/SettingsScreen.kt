@@ -64,6 +64,7 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
         onThemeModeChange = viewModel::onThemeModeChange,
         onCheckAppUpdate = viewModel::onCheckAppUpdate,
         onDownloadRelease = { context.openRelease(it) },
+        onOnlineCoversChange = viewModel::onOnlineCoversChange,
     )
 }
 
@@ -77,6 +78,7 @@ fun SettingsContent(
     onThemeModeChange: (ThemeMode) -> Unit,
     onCheckAppUpdate: () -> Unit,
     onDownloadRelease: (AppRelease) -> Unit,
+    onOnlineCoversChange: (Boolean) -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -101,6 +103,8 @@ fun SettingsContent(
             QualitySection(state.highQuality, onHighQualityChange)
             HorizontalDivider()
             AudioFormatSection(state.mp3, onMp3Change)
+            HorizontalDivider()
+            MusicSection(state.onlineCovers, onOnlineCoversChange)
             HorizontalDivider()
             ExtractorSection(state, onUpdate)
             if (state.app.isEnabled) {
@@ -133,6 +137,26 @@ private fun QualitySection(highQuality: Boolean, onChange: (Boolean) -> Unit) {
         }
         Spacer(Modifier.width(12.dp))
         Switch(checked = highQuality, onCheckedChange = null)
+    }
+}
+
+@Composable
+private fun MusicSection(onlineCovers: Boolean, onChange: (Boolean) -> Unit) {
+    Text(stringResource(R.string.settings_music_title), style = MaterialTheme.typography.titleMedium)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().toggleable(value = onlineCovers, role = Role.Switch, onValueChange = onChange),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.settings_online_covers), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                stringResource(R.string.settings_online_covers_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(checked = onlineCovers, onCheckedChange = null)
     }
 }
 

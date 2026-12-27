@@ -171,6 +171,30 @@ class DatabaseMigrationTest {
 
     /** Opens an old database the way the app does, so a missing migration fails here, not for users. */
     @Test
+    fun migrate6To7_addsTheMusicTablesAndKeepsDownloads() {
+        helper.createDatabase(DB_NAME, 6).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO downloads (id, sourceUrl, title, fileName, mimeType, kind, totalBytes, downloadedBytes, status,
+                    contentUri, durationMs, errorMessage, createdAt, resumeValidator, originUrl, originIndex,
+                    audioOnly, highQuality, extractorItem, mp3, batchId, postTitle)
+                VALUES (1, 'https://cdn.example/1.m4a', 'Song', 'Song.m4a', 'audio/mp4', 'AUDIO', 10, 10, 'COMPLETED',
+                    'content://media/1', NULL, NULL, 1700000000000, NULL, NULL, 0, 1, 0, NULL, 0, NULL, NULL)
+                """.trimIndent(),
+            )
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 7, true, PullClipDatabase.MIGRATION_6_7)
+
+        db.execSQL("INSERT INTO playlists (id, name, createdAt) VALUES (1, 'Gym', 1)")
+        db.execSQL("INSERT INTO playlist_entries (playlistId, trackUri, position) VALUES (1, 'content://media/external/audio/media/5', 0)")
+        db.execSQL("INSERT INTO favourites (trackUri, addedAt) VALUES ('content://media/external/audio/media/5', 1)")
+        db.query("SELECT COUNT(*) FROM downloads").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)) }
+        db.query("SELECT name FROM playlists").use { c -> c.moveToFirst(); assertEquals("Gym", c.getString(0)) }
+        db.close()
+    }
+
+    @Test
     fun appOpensVersion1DatabaseWithItsMigrations() = runTest {
         helper.createDatabase(DB_NAME, 1).use { db ->
             insertV1Row(db, id = 5, status = "FAILED", contentUri = null)
