@@ -89,10 +89,10 @@ class StartDownloadUseCaseTest {
     }
 
     @Test fun `queues every file of a carousel and checks their total size`() = runTest {
-        val photos = (1..3).map { media.copy(url = "https://cdn.example/$it.jpg", sizeBytes = 100, originUrl = "https://x.io/p", originIndex = it - 1) }
+        val photos = (1..3).map { media.copy(url = "https://cdn.example/$it.jpg", kind = MediaKind.IMAGE, mimeType = "image/jpeg", sizeBytes = 100, originUrl = "https://x.io/p", originIndex = it - 1) }
         val repo = FakeRepo()
         val result = StartDownloadUseCase(resolver { photos }, repo, space(Long.MAX_VALUE), preferences)("https://x.io/p")
-        assertEquals(StartResult.Started(42, count = 3), result.getOrThrow())
+        assertEquals(StartResult.Started(42, count = 3, allImages = true), result.getOrThrow())
         assertEquals(photos, repo.enqueued)
 
         val tight = FakeRepo()

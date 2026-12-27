@@ -86,14 +86,14 @@ object DownloadNotifications {
             val text = if (saved == count) {
                 context.resources.getQuantityString(if (allImages) R.plurals.post_photos_saved else R.plurals.post_files_saved, count, count)
             } else {
-                context.getString(R.string.post_some_saved, saved, count) // the rest were cancelled
+                context.resources.getQuantityString(R.plurals.post_some_saved, saved, saved, count) // the rest were cancelled
             }
             notify(context, batchId, completed(context, title, text))
             return
         }
         // The first reason stands for the rest: a post's files usually fail for the same one.
         val note = failures.firstNotNullOfOrNull { it.second } ?: DownloadNote.Unexpected
-        val summary = context.getString(R.string.post_failed, failures.size, count)
+        val summary = context.resources.getQuantityString(R.plurals.post_failed, failures.size, failures.size, count)
         val retryable = failures.filter { it.second?.canRetry != false }.map { it.first }
         val id = notificationId(batchId)
         notify(context, batchId, failed(context, id, title, "$summary\n${note.toUiText().asString(context)}", note, retryable, short = summary))

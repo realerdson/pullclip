@@ -175,7 +175,11 @@
         <item quantity="other">%d archivos</item>
     </plurals>
     <string name="post_progress">%1$d de %2$d</string>
-    <string name="post_failed">%1$d de %2$d no se descargaron</string>
+    <plurals name="post_failed">
+        <item quantity="one">%1$d de %2$d no se descargó</item>
+        <item quantity="many">%1$d de %2$d no se descargaron</item>
+        <item quantity="other">%1$d de %2$d no se descargaron</item>
+    </plurals>
     <string name="post_show">Mostrar</string>
     <string name="post_hide">Ocultar</string>
     <plurals name="post_photos_saved">
@@ -188,9 +192,18 @@
         <item quantity="many">%d archivos guardados</item>
         <item quantity="other">%d archivos guardados</item>
     </plurals>
-    <string name="post_some_saved">%1$d de %2$d guardados</string>
+    <plurals name="post_some_saved">
+        <item quantity="one">%1$d de %2$d guardado</item>
+        <item quantity="many">%1$d de %2$d guardados</item>
+        <item quantity="other">%1$d de %2$d guardados</item>
+    </plurals>
     <!-- Failure notifications -->
     <string name="notification_channel_problems">Problemas de descarga</string>
     <string name="notification_channel_problems_body">Cuando una descarga falla: por qué, y cómo reintentarla.</string>
     <string name="notify_free_space">Liberar espacio</string>
+    <plurals name="photos_started">
+        <item quantity="one">%d foto iniciada</item>
+        <item quantity="many">%d fotos iniciadas</item>
+        <item quantity="other">%d fotos iniciadas</item>
+    </plurals>
 </resources>

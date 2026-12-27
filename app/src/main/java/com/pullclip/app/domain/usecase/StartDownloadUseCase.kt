@@ -2,6 +2,7 @@ package com.pullclip.app.domain.usecase
 
 import com.pullclip.app.domain.model.DownloadError
 import com.pullclip.app.domain.model.DownloadStatus
+import com.pullclip.app.domain.model.MediaKind
 import com.pullclip.app.domain.repository.DownloadPreferences
 import com.pullclip.app.domain.repository.DownloadRepository
 import com.pullclip.app.domain.repository.LinkResolver
@@ -13,8 +14,11 @@ import kotlin.coroutines.cancellation.CancellationException
 sealed interface StartResult {
     val downloadId: Long
 
-    /** New downloads were queued: [count] files (a photo carousel has several), first [downloadId]. */
-    data class Started(override val downloadId: Long, val count: Int = 1) : StartResult
+    /**
+     * New downloads were queued: [count] files (a photo carousel has several), first [downloadId].
+     * [allImages]: every one a picture (a photo post).
+     */
+    data class Started(override val downloadId: Long, val count: Int = 1, val allImages: Boolean = false) : StartResult
 
     /** The link was already paused, so that download was resumed instead of starting another. */
     data class Resumed(override val downloadId: Long) : StartResult
@@ -51,7 +55,7 @@ class StartDownloadUseCase @Inject constructor(
                 }
             }
             val ids = repository.enqueue(files)
-            Result.success(StartResult.Started(ids.first(), ids.size))
+            Result.success(StartResult.Started(ids.first(), ids.size, allImages = files.all { it.kind == MediaKind.IMAGE }))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

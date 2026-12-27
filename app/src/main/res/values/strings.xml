@@ -187,7 +187,10 @@
         <item quantity="other">%d files</item>
     </plurals>
     <string name="post_progress">%1$d of %2$d</string>
-    <string name="post_failed">%1$d of %2$d didn\'t download</string>
+    <plurals name="post_failed">
+        <item quantity="one">%1$d of %2$d didn\'t download</item>
+        <item quantity="other">%1$d of %2$d didn\'t download</item>
+    </plurals>
     <string name="post_show">Show</string>
     <string name="post_hide">Hide</string>
     <plurals name="post_photos_saved">
@@ -198,9 +201,16 @@
         <item quantity="one">%d file saved</item>
         <item quantity="other">%d files saved</item>
     </plurals>
-    <string name="post_some_saved">%1$d of %2$d saved</string>
+    <plurals name="post_some_saved">
+        <item quantity="one">%1$d of %2$d saved</item>
+        <item quantity="other">%1$d of %2$d saved</item>
+    </plurals>
     <!-- Failure notifications -->
     <string name="notification_channel_problems">Download problems</string>
     <string name="notification_channel_problems_body">When a download fails, why, and a way to retry.</string>
     <string name="notify_free_space">Free up space</string>
+    <plurals name="photos_started">
+        <item quantity="one">%d photo started</item>
+        <item quantity="other">%d photos started</item>
+    </plurals>
 </resources>

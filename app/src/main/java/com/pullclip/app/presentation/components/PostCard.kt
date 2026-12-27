@@ -184,7 +184,7 @@ private fun PostStatusRow(post: DownloadPost, expanded: Boolean, actions: Downlo
             Spacer(Modifier.height(10.dp))
             StatusLine(
                 icon = Icons.Rounded.ErrorOutline,
-                text = stringResource(R.string.post_failed, post.failed.size, post.count),
+                text = pluralStringResource(R.plurals.post_failed, post.failed.size, post.failed.size, post.count),
                 tint = MaterialTheme.colorScheme.error,
                 action = stringResource(R.string.retry),
                 onAction = { post.failed.forEach(actions.onRetry) },

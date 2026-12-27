@@ -175,7 +175,11 @@
         <item quantity="other">%d fichiers</item>
     </plurals>
     <string name="post_progress">%1$d sur %2$d</string>
-    <string name="post_failed">%1$d sur %2$d non téléchargés</string>
+    <plurals name="post_failed">
+        <item quantity="one">%1$d sur %2$d non téléchargé</item>
+        <item quantity="many">%1$d sur %2$d non téléchargés</item>
+        <item quantity="other">%1$d sur %2$d non téléchargés</item>
+    </plurals>
     <string name="post_show">Afficher</string>
     <string name="post_hide">Masquer</string>
     <plurals name="post_photos_saved">
@@ -188,9 +192,18 @@
         <item quantity="many">%d fichiers enregistrés</item>
         <item quantity="other">%d fichiers enregistrés</item>
     </plurals>
-    <string name="post_some_saved">%1$d sur %2$d enregistrés</string>
+    <plurals name="post_some_saved">
+        <item quantity="one">%1$d sur %2$d enregistré</item>
+        <item quantity="many">%1$d sur %2$d enregistrés</item>
+        <item quantity="other">%1$d sur %2$d enregistrés</item>
+    </plurals>
     <!-- Failure notifications -->
     <string name="notification_channel_problems">Problèmes de téléchargement</string>
     <string name="notification_channel_problems_body">Quand un téléchargement échoue\u00A0: pourquoi, et de quoi réessayer.</string>
     <string name="notify_free_space">Libérer de l\'espace</string>
+    <plurals name="photos_started">
+        <item quantity="one">%d photo lancée</item>
+        <item quantity="many">%d photos lancées</item>
+        <item quantity="other">%d photos lancées</item>
+    </plurals>
 </resources>

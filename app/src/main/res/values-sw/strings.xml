@@ -172,7 +172,10 @@
         <item quantity="other">Faili %d</item>
     </plurals>
     <string name="post_progress">%1$d kati ya %2$d</string>
-    <string name="post_failed">%1$d kati ya %2$d hazikupakuliwa</string>
+    <plurals name="post_failed">
+        <item quantity="one">%1$d kati ya %2$d haikupakuliwa</item>
+        <item quantity="other">%1$d kati ya %2$d hazikupakuliwa</item>
+    </plurals>
     <string name="post_show">Onyesha</string>
     <string name="post_hide">Ficha</string>
     <plurals name="post_photos_saved">
@@ -183,9 +186,16 @@
         <item quantity="one">Faili %d imehifadhiwa</item>
         <item quantity="other">Faili %d zimehifadhiwa</item>
     </plurals>
-    <string name="post_some_saved">%1$d kati ya %2$d zimehifadhiwa</string>
+    <plurals name="post_some_saved">
+        <item quantity="one">%1$d kati ya %2$d imehifadhiwa</item>
+        <item quantity="other">%1$d kati ya %2$d zimehifadhiwa</item>
+    </plurals>
     <!-- Failure notifications -->
     <string name="notification_channel_problems">Matatizo ya upakuaji</string>
     <string name="notification_channel_problems_body">Upakuaji ukishindwa: sababu, na njia ya kujaribu tena.</string>
     <string name="notify_free_space">Futa nafasi</string>
+    <plurals name="photos_started">
+        <item quantity="one">Upakuaji wa picha %d umeanza</item>
+        <item quantity="other">Upakuaji wa picha %d umeanza</item>
+    </plurals>
 </resources>

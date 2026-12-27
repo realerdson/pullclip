@@ -152,7 +152,10 @@ class HomeViewModel @Inject constructor(
                     send(
                         when (result) {
                             is StartResult.Resumed -> UiText.Res(R.string.resumed_download)
-                            is StartResult.Started -> UiText.Plural(R.plurals.downloads_started, result.count)
+                            is StartResult.Started -> UiText.Plural(
+                                if (result.count > 1 && result.allImages) R.plurals.photos_started else R.plurals.downloads_started,
+                                result.count,
+                            )
                         },
                     )
                 }
