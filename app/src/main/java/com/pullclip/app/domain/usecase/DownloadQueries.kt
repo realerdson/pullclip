@@ -1,6 +1,8 @@
 package com.pullclip.app.domain.usecase
 
 import com.pullclip.app.domain.model.Download
+import com.pullclip.app.domain.model.DownloadListItem
+import com.pullclip.app.domain.model.groupIntoPosts
 import com.pullclip.app.domain.repository.DownloadRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -10,9 +12,10 @@ class ObserveDownloadsUseCase @Inject constructor(private val repository: Downlo
     operator fun invoke(): Flow<List<Download>> = repository.observeDownloads()
 }
 
+/** The newest [limit] items, a post's files counting as one. */
 class ObserveRecentDownloadsUseCase @Inject constructor(private val repository: DownloadRepository) {
-    operator fun invoke(limit: Int = 5): Flow<List<Download>> =
-        repository.observeDownloads().map { it.take(limit) }
+    operator fun invoke(limit: Int = 5): Flow<List<DownloadListItem>> =
+        repository.observeDownloads().map { it.groupIntoPosts().take(limit) }
 }
 
 class ObserveDownloadUseCase @Inject constructor(private val repository: DownloadRepository) {

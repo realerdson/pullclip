@@ -161,4 +161,27 @@
     <string name="notification_channel_updates">Masasisho ya programu</string>
     <string name="update_notification_title">PullClip %1$s inapatikana</string>
     <string name="update_notification_text">Gonga ili kuipakua.</string>
+
+    <!-- A post's files shown as one card -->
+    <plurals name="post_photos">
+        <item quantity="one">Picha %d</item>
+        <item quantity="other">Picha %d</item>
+    </plurals>
+    <plurals name="post_files">
+        <item quantity="one">Faili %d</item>
+        <item quantity="other">Faili %d</item>
+    </plurals>
+    <string name="post_progress">%1$d kati ya %2$d</string>
+    <string name="post_failed">%1$d kati ya %2$d hazikupakuliwa</string>
+    <string name="post_show">Onyesha</string>
+    <string name="post_hide">Ficha</string>
+    <plurals name="post_photos_saved">
+        <item quantity="one">Picha %d imehifadhiwa</item>
+        <item quantity="other">Picha %d zimehifadhiwa</item>
+    </plurals>
+    <plurals name="post_files_saved">
+        <item quantity="one">Faili %d imehifadhiwa</item>
+        <item quantity="other">Faili %d zimehifadhiwa</item>
+    </plurals>
+    <string name="post_some_saved">%1$d kati ya %2$d zimehifadhiwa</string>
 </resources>

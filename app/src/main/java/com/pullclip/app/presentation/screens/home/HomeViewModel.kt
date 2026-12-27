@@ -3,7 +3,7 @@ package com.pullclip.app.presentation.screens.home
 import androidx.lifecycle.ViewModel
 import com.pullclip.app.R
 import androidx.lifecycle.viewModelScope
-import com.pullclip.app.domain.model.Download
+import com.pullclip.app.domain.model.DownloadListItem
 import com.pullclip.app.domain.model.DownloadError
 import com.pullclip.app.domain.model.ExtractFailure
 import com.pullclip.app.domain.repository.DownloadPreferences
@@ -40,7 +40,7 @@ data class HomeUiState(
     val isSubmitting: Boolean = false,
     /** A link found on the clipboard when the app regained focus, offered but not applied. */
     val clipboardSuggestion: String? = null,
-    val recent: List<Download> = emptyList(),
+    val recent: List<DownloadListItem> = emptyList(),
     val isLoadingRecent: Boolean = true,
     /** Video, or just the sound, for links to sites; remembered between starts. */
     val audioOnly: Boolean = false,

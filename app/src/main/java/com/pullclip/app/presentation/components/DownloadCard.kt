@@ -199,7 +199,7 @@ private fun StatusRow(download: Download, actions: DownloadActions) {
 }
 
 @Composable
-private fun StatusLine(
+internal fun StatusLine(
     icon: ImageVector,
     text: String,
     tint: androidx.compose.ui.graphics.Color,
@@ -254,7 +254,7 @@ private fun OverflowMenu(download: Download, actions: DownloadActions) {
 }
 
 @Composable
-private fun MenuItem(label: Int, icon: ImageVector, close: () -> Unit, onClick: () -> Unit) = DropdownMenuItem(
+internal fun MenuItem(label: Int, icon: ImageVector, close: () -> Unit, onClick: () -> Unit) = DropdownMenuItem(
     text = { Text(stringResource(label)) },
     leadingIcon = { Icon(icon, contentDescription = null) },
     onClick = { close(); onClick() },

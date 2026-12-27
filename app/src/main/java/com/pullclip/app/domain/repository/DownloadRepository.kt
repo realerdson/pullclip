@@ -15,8 +15,11 @@ interface DownloadRepository {
      */
     suspend fun findExisting(urls: Collection<String>, audioOnly: Boolean = false): Download?
 
-    /** Records the download and schedules it in the background. Returns its id. */
-    suspend fun enqueue(media: ResolvedMedia): Long
+    /**
+     * Records the files of one link and schedules them in the background; several are kept as
+     * one post. Returns their ids, in order.
+     */
+    suspend fun enqueue(files: List<ResolvedMedia>): List<Long>
     suspend fun cancel(id: Long)
     suspend fun retry(id: Long)
 

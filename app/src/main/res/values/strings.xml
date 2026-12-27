@@ -176,4 +176,27 @@
     <string name="notification_channel_updates">App updates</string>
     <string name="update_notification_title">PullClip %1$s is available</string>
     <string name="update_notification_text">Tap to download it.</string>
+
+    <!-- A post's files shown as one card -->
+    <plurals name="post_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="post_files">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
+    <string name="post_progress">%1$d of %2$d</string>
+    <string name="post_failed">%1$d of %2$d didn\'t download</string>
+    <string name="post_show">Show</string>
+    <string name="post_hide">Hide</string>
+    <plurals name="post_photos_saved">
+        <item quantity="one">%d photo saved</item>
+        <item quantity="other">%d photos saved</item>
+    </plurals>
+    <plurals name="post_files_saved">
+        <item quantity="one">%d file saved</item>
+        <item quantity="other">%d files saved</item>
+    </plurals>
+    <string name="post_some_saved">%1$d of %2$d saved</string>
 </resources>

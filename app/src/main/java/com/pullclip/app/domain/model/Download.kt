@@ -21,6 +21,10 @@ data class Download(
     val createdAt: Long,
     /** The page link the user shared (TikTok, Instagram...) when the file was found behind it. */
     val originUrl: String? = null,
+    /** Set on the files of one link that gave several (a photo post): see [DownloadPost]. */
+    val batchId: Long? = null,
+    /** That post's title. */
+    val postTitle: String? = null,
 ) {
     /** The link to show and credit: the shared page, or the file link itself. */
     val pageUrl: String get() = originUrl ?: sourceUrl

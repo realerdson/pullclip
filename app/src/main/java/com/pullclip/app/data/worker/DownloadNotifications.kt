@@ -45,7 +45,22 @@ object DownloadNotifications {
             .addAction(0, context.getString(R.string.cancel), cancelIntent)
             .build()
 
-    fun showResult(context: Context, downloadId: Long, title: String, success: Boolean) {
+    fun showResult(context: Context, downloadId: Long, title: String, success: Boolean) =
+        notifyResult(context, downloadId, title, context.getString(if (success) R.string.download_complete else R.string.download_failed), success)
+
+    /** One notice for all the files of a post, once none is left to download: [saved] of [count]. */
+    fun showPostResult(context: Context, batchId: Long, title: String, saved: Int, count: Int, allImages: Boolean) {
+        val text = when {
+            saved == count -> context.resources.getQuantityString(
+                if (allImages) R.plurals.post_photos_saved else R.plurals.post_files_saved, count, count,
+            )
+            else -> context.getString(R.string.post_some_saved, saved, count)
+        }
+        // Its id is the post's first file's: one notice per post, never shown twice.
+        notifyResult(context, batchId, title, text, success = saved > 0)
+    }
+
+    private fun notifyResult(context: Context, id: Long, title: String, text: String, success: Boolean) {
         val granted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         if (!granted) return
@@ -53,11 +68,11 @@ object DownloadNotifications {
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(if (success) android.R.drawable.stat_sys_download_done else android.R.drawable.stat_notify_error)
             .setContentTitle(title)
-            .setContentText(context.getString(if (success) R.string.download_complete else R.string.download_failed))
+            .setContentText(text)
             .setContentIntent(openAppIntent(context))
             .setAutoCancel(true)
             .build()
-        NotificationManagerCompat.from(context).notify(RESULT_ID_OFFSET + downloadId.toInt(), notification)
+        NotificationManagerCompat.from(context).notify(RESULT_ID_OFFSET + id.toInt(), notification)
     }
 
     private fun openAppIntent(context: Context): PendingIntent? {

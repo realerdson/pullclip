@@ -3,6 +3,8 @@ package com.pullclip.app.presentation.screens.downloads
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pullclip.app.domain.model.Download
+import com.pullclip.app.domain.model.DownloadListItem
+import com.pullclip.app.domain.model.groupIntoPosts
 import com.pullclip.app.domain.model.MediaKind
 import com.pullclip.app.domain.usecase.CancelDownloadUseCase
 import com.pullclip.app.domain.usecase.DeleteDownloadUseCase
@@ -24,7 +26,7 @@ enum class DownloadFilter { ALL, VIDEO, AUDIO, OTHER }
 sealed interface DownloadsUiState {
     data object Loading : DownloadsUiState
     data object Empty : DownloadsUiState
-    data class Content(val filter: DownloadFilter, val items: List<Download>) : DownloadsUiState
+    data class Content(val filter: DownloadFilter, val items: List<DownloadListItem>) : DownloadsUiState
 }
 
 @HiltViewModel
@@ -41,7 +43,7 @@ class DownloadsViewModel @Inject constructor(
 
     val state: StateFlow<DownloadsUiState> = combine(filter, observeDownloads()) { f, all ->
         if (all.isEmpty()) DownloadsUiState.Empty
-        else DownloadsUiState.Content(f, all.filter { it.matches(f) })
+        else DownloadsUiState.Content(f, all.filter { it.matches(f) }.groupIntoPosts())
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DownloadsUiState.Loading)
 
     fun onFilterChange(value: DownloadFilter) { filter.value = value }

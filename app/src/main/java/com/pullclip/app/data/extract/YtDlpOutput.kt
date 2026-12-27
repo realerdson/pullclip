@@ -58,6 +58,7 @@ object YtDlpOutput {
         if (usable.isEmpty()) throw DownloadError.ExtractFailed(ExtractFailure.NO_FILE, "nothing to save among ${entries.size}")
 
         val rootTitle = root.string("title")
+        var postTitle: String? = null
         return usable.mapIndexed { i, (entry, file) ->
             val mime = MediaHeaders.resolveMime(null, "file.${file.ext}").let {
                 if (it == "application/octet-stream") defaultMime(file.kind) else it
@@ -65,6 +66,7 @@ object YtDlpOutput {
             val title = cleanTitle(entry.string("title") ?: rootTitle)
                 ?: "$site ${entry.string("id") ?: root.string("id") ?: now}"
             val numbered = if (usable.size > 1) "$title ${i + 1}" else title
+            if (usable.size > 1 && postTitle == null) postTitle = cleanTitle(rootTitle) ?: title
             ResolvedMedia(
                 url = file.url,
                 fileName = MediaHeaders.buildFileName("$numbered.${file.ext}", mime, now),
@@ -77,6 +79,7 @@ object YtDlpOutput {
                 headers = if (file.extractorItem == null) headersOf(entry) else emptyMap(),
                 options = options,
                 extractorItem = file.extractorItem,
+                postTitle = postTitle,
             )
         }
     }

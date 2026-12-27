@@ -20,6 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pullclip.app.domain.model.Download
 import com.pullclip.app.domain.model.DownloadStatus
 import com.pullclip.app.domain.model.MediaKind
+import com.pullclip.app.domain.model.groupIntoPosts
 import com.pullclip.app.presentation.components.DownloadActions
 import com.pullclip.app.presentation.screens.home.HomeContent
 import com.pullclip.app.presentation.screens.home.HomeUiState
@@ -101,7 +102,7 @@ class HomeContentTest {
     }
 
     @Test fun listsRecentDownloadsAndOpensThem() {
-        show(HomeUiState(isLoadingRecent = false, recent = listOf(download(1, "Big Buck Bunny"))))
+        show(HomeUiState(isLoadingRecent = false, recent = listOf(download(1, "Big Buck Bunny")).groupIntoPosts()))
         scrollTo("Big Buck Bunny")
         compose.onNodeWithText("Big Buck Bunny").performClick()
         compose.onNodeWithText("See all").performClick()

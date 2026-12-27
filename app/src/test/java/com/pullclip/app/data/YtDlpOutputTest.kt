@@ -37,6 +37,7 @@ class YtDlpOutputTest {
         assertEquals(9_542_144L, file.sizeBytes)
         assertEquals(tiktok, file.originUrl)
         assertEquals(0, file.originIndex)
+        assertNull(file.postTitle)
         assertEquals("Mozilla/5.0", file.headers["User-Agent"])
         assertEquals("https://www.tiktok.com/", file.headers["Referer"])
         assertNull("OkHttp decompresses only when it sets this itself", file.headers["Accept-Encoding"])
@@ -227,6 +228,9 @@ class YtDlpOutputTest {
         assertEquals("https://cdn.example/2.webp?x=1", files[1].url)
         assertEquals("image/webp", files[1].mimeType)
         assertEquals(listOf(0, 1), files.map { it.originIndex })
+        // Several files from one link: they are kept as one post, under its title.
+        assertEquals(listOf("Post by someone 1", "Post by someone 2"), files.map { it.title })
+        assertEquals(listOf("Post by someone", "Post by someone"), files.map { it.postTitle })
     }
 
     @Test fun aVideoWithNoFormatsIsNotSavedAsItsThumbnail() {

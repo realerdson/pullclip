@@ -44,10 +44,11 @@ class DownloadRepositoryImpl @Inject constructor(
             row.status != DownloadStatus.COMPLETED || row.contentUri?.let { storage.sizeOf(it.toUri()) } != null
         }?.toDomain()
 
-    override suspend fun enqueue(media: ResolvedMedia): Long {
-        val id = dao.insert(media.toEntity(System.currentTimeMillis()))
-        schedule(id)
-        return id
+    override suspend fun enqueue(files: List<ResolvedMedia>): List<Long> {
+        val now = System.currentTimeMillis()
+        val ids = dao.insertPost(files.map { it.toEntity(now) })
+        ids.forEach(::schedule)
+        return ids
     }
 
     override suspend fun cancel(id: Long) {

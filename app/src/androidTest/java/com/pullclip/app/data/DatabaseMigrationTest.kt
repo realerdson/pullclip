@@ -137,6 +137,38 @@ class DatabaseMigrationTest {
         db.close()
     }
 
+    @Test
+    fun migrate5To6_groupsTheFilesOfEarlierPhotoPosts() {
+        helper.createDatabase(DB_NAME, 5).use { db ->
+            fun row(id: Int, title: String, origin: String, index: Int, createdAt: Long) = db.execSQL(
+                """
+                INSERT INTO downloads (id, sourceUrl, title, fileName, mimeType, kind, totalBytes, downloadedBytes, status,
+                    contentUri, durationMs, errorMessage, createdAt, resumeValidator, originUrl, originIndex,
+                    audioOnly, highQuality, extractorItem, mp3)
+                VALUES ($id, 'https://cdn.example/$id.jpg', '$title', '$id.jpg', 'image/jpeg', 'IMAGE', 10, 10, 'COMPLETED',
+                    NULL, NULL, NULL, $createdAt, NULL, '$origin', $index, 0, 0, NULL, 0)
+                """.trimIndent(),
+            )
+            row(1, "Trip 1", "https://www.tiktok.com/@a/photo/1", 0, 1_700_000_000_000)
+            row(2, "Trip 2", "https://www.tiktok.com/@a/photo/1", 1, 1_700_000_000_005)
+            row(3, "Trip 3", "https://www.tiktok.com/@a/photo/1", 2, 1_700_000_000_009)
+            // A video on its own, and the same post saved again a day later: neither joins the first.
+            row(4, "Clip", "https://www.tiktok.com/@a/video/2", 0, 1_700_000_000_010)
+            row(5, "Trip 1", "https://www.tiktok.com/@a/photo/1", 0, 1_700_090_000_000)
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 6, true, PullClipDatabase.MIGRATION_5_6)
+
+        db.query("SELECT id, batchId, postTitle FROM downloads ORDER BY id").use { c ->
+            val rows = buildList { while (c.moveToNext()) add(Triple(c.getLong(0), if (c.isNull(1)) null else c.getLong(1), c.getString(2))) }
+            assertEquals(
+                listOf(Triple(1L, 1L, "Trip"), Triple(2L, 1L, "Trip"), Triple(3L, 1L, "Trip"), Triple(4L, null, null), Triple(5L, null, null)),
+                rows,
+            )
+        }
+        db.close()
+    }
+
     /** Opens an old database the way the app does, so a missing migration fails here, not for users. */
     @Test
     fun appOpensVersion1DatabaseWithItsMigrations() = runTest {

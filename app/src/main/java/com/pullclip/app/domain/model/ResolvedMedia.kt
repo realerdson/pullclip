@@ -26,4 +26,6 @@ data class ResolvedMedia(
      * [originUrl] itself, and [url] is only the page.
      */
     val extractorItem: Int? = null,
+    /** The post's title, when the link held several files (a photo post…): they show as one. */
+    val postTitle: String? = null,
 )

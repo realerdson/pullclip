@@ -79,7 +79,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pullclip.app.R
 import com.pullclip.app.domain.util.LinkParser
 import com.pullclip.app.presentation.components.DownloadActions
-import com.pullclip.app.presentation.components.DownloadCard
+import com.pullclip.app.presentation.components.DownloadListItemCard
 import com.pullclip.app.presentation.components.EmptyState
 import com.pullclip.app.presentation.components.GradientButton
 import com.pullclip.app.presentation.components.InfoSheet
@@ -279,8 +279,8 @@ fun HomeContent(
                 )
             }
         }
-        items(state.recent, key = { it.id }) { download ->
-            DownloadCard(download, actions, Modifier.animateItem())
+        items(state.recent, key = { it.key }) { item ->
+            DownloadListItemCard(item, actions, Modifier.animateItem())
         }
     }
 

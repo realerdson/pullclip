@@ -162,4 +162,31 @@
     <string name="notification_channel_updates">Actualizaciones de la aplicación</string>
     <string name="update_notification_title">PullClip %1$s está disponible</string>
     <string name="update_notification_text">Toca para descargarlo.</string>
+
+    <!-- A post's files shown as one card -->
+    <plurals name="post_photos">
+        <item quantity="one">%d foto</item>
+        <item quantity="many">%d fotos</item>
+        <item quantity="other">%d fotos</item>
+    </plurals>
+    <plurals name="post_files">
+        <item quantity="one">%d archivo</item>
+        <item quantity="many">%d archivos</item>
+        <item quantity="other">%d archivos</item>
+    </plurals>
+    <string name="post_progress">%1$d de %2$d</string>
+    <string name="post_failed">%1$d de %2$d no se descargaron</string>
+    <string name="post_show">Mostrar</string>
+    <string name="post_hide">Ocultar</string>
+    <plurals name="post_photos_saved">
+        <item quantity="one">%d foto guardada</item>
+        <item quantity="many">%d fotos guardadas</item>
+        <item quantity="other">%d fotos guardadas</item>
+    </plurals>
+    <plurals name="post_files_saved">
+        <item quantity="one">%d archivo guardado</item>
+        <item quantity="many">%d archivos guardados</item>
+        <item quantity="other">%d archivos guardados</item>
+    </plurals>
+    <string name="post_some_saved">%1$d de %2$d guardados</string>
 </resources>

@@ -50,7 +50,7 @@ class StartDownloadUseCase @Inject constructor(
                     return Result.failure(DownloadError.NotEnoughSpace(knownSize, free))
                 }
             }
-            val ids = files.map { repository.enqueue(it) }
+            val ids = repository.enqueue(files)
             Result.success(StartResult.Started(ids.first(), ids.size))
         } catch (e: CancellationException) {
             throw e

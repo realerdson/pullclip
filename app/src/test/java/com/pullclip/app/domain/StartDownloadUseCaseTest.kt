@@ -57,7 +57,7 @@ class StartDownloadUseCaseTest {
             askedAudioOnly = audioOnly
             return existing.firstOrNull { it.sourceUrl in urls }
         }
-        override suspend fun enqueue(media: ResolvedMedia): Long { enqueued += media; return 42 }
+        override suspend fun enqueue(files: List<ResolvedMedia>): List<Long> { enqueued += files; return files.indices.map { 42L + it } }
         override suspend fun cancel(id: Long) = Unit
         override suspend fun retry(id: Long) = Unit
         override suspend fun pause(id: Long) = Unit

@@ -3,6 +3,7 @@ package com.pullclip.app.data.db
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Transaction
 import com.pullclip.app.domain.model.DownloadStatus
 import kotlinx.coroutines.flow.Flow
 
@@ -34,6 +35,22 @@ interface DownloadDao {
 
     @Insert
     suspend fun insert(entity: DownloadEntity): Long
+
+    /** Records the files of one link; several share a [DownloadEntity.batchId], the first one's id. */
+    @Transaction
+    suspend fun insertPost(entities: List<DownloadEntity>): List<Long> {
+        val first = insert(entities.first())
+        if (entities.size == 1) return listOf(first)
+        setBatchId(first, first)
+        return listOf(first) + entities.drop(1).map { insert(it.copy(batchId = first)) }
+    }
+
+    @Query("UPDATE downloads SET batchId = :batchId WHERE id = :id")
+    suspend fun setBatchId(id: Long, batchId: Long)
+
+    /** The files of one post (see [DownloadEntity.batchId]). */
+    @Query("SELECT * FROM downloads WHERE batchId = :batchId ORDER BY id")
+    suspend fun getBatch(batchId: Long): List<DownloadEntity>
 
     @Query("UPDATE downloads SET status = :status, errorMessage = :error WHERE id = :id")
     suspend fun updateStatus(id: Long, status: DownloadStatus, error: String? = null)

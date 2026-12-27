@@ -19,6 +19,19 @@ fun Context.shareDownload(download: Download) {
     startActivity(Intent.createChooser(send, getString(R.string.share)))
 }
 
+/** Shares the finished files together, as one message. */
+fun Context.shareDownloads(downloads: List<Download>) {
+    val files = downloads.filter { it.contentUri != null }
+    if (files.size <= 1) return files.firstOrNull()?.let(::shareDownload) ?: Unit
+    val types = files.map { it.mimeType }.distinct()
+    val send = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+        type = types.singleOrNull() ?: types.map { it.substringBefore('/') }.distinct().singleOrNull()?.let { "$it/*" } ?: "*/*"
+        putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(files.map { it.contentUri!!.toUri() }))
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    startActivity(Intent.createChooser(send, getString(R.string.share)))
+}
+
 fun Context.openWithOtherApp(download: Download) {
     val uri = download.contentUri?.toUri() ?: return
     val view = Intent(Intent.ACTION_VIEW).apply {

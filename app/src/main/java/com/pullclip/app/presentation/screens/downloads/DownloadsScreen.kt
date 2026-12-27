@@ -28,7 +28,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pullclip.app.R
 import com.pullclip.app.presentation.components.DownloadActions
-import com.pullclip.app.presentation.components.DownloadCard
+import com.pullclip.app.presentation.components.DownloadListItemCard
 import com.pullclip.app.presentation.components.EmptyState
 
 @Composable
@@ -94,8 +94,8 @@ fun DownloadsContent(state: DownloadsUiState, onFilterChange: (DownloadFilter) -
                         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        items(s.items, key = { it.id }) { download ->
-                            DownloadCard(download, actions, Modifier.animateItem())
+                        items(s.items, key = { it.key }) { item ->
+                            DownloadListItemCard(item, actions, Modifier.animateItem())
                         }
                     }
                 }

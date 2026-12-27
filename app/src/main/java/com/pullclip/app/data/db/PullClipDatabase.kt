@@ -5,7 +5,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [DownloadEntity::class], version = 5, exportSchema = true)
+@Database(entities = [DownloadEntity::class], version = 6, exportSchema = true)
 abstract class PullClipDatabase : RoomDatabase() {
     abstract fun downloadDao(): DownloadDao
 
@@ -41,6 +41,28 @@ abstract class PullClipDatabase : RoomDatabase() {
             }
         }
 
-        val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+        /**
+         * Files of one link that gave several (a photo post) are kept as one post. Earlier ones
+         * are grouped too: same page link and choice, started within a minute of each other.
+         * Their titles were numbered ("Post 1", "Post 2"…); the post's is that without the number.
+         */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE downloads ADD COLUMN batchId INTEGER")
+                db.execSQL("ALTER TABLE downloads ADD COLUMN postTitle TEXT")
+                db.execSQL(
+                    "UPDATE downloads SET batchId = (SELECT MIN(o.id) FROM downloads o WHERE o.originUrl = downloads.originUrl " +
+                        "AND o.audioOnly = downloads.audioOnly AND ABS(o.createdAt - downloads.createdAt) < 60000) " +
+                        "WHERE originUrl IS NOT NULL",
+                )
+                db.execSQL("UPDATE downloads SET batchId = NULL WHERE batchId IN (SELECT batchId FROM downloads GROUP BY batchId HAVING COUNT(*) = 1)")
+                db.execSQL(
+                    "UPDATE downloads SET postTitle = substr(title, 1, length(title) - length(' ' || (originIndex + 1))) " +
+                        "WHERE batchId IS NOT NULL AND title LIKE '% ' || (originIndex + 1)",
+                )
+            }
+        }
+
+        val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
     }
 }

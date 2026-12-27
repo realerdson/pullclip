@@ -336,8 +336,27 @@ class DownloadWorker @AssistedInject constructor(
     private suspend fun complete(item: DownloadEntity, uri: Uri, bytes: Long): Result {
         storage.publish(uri)
         dao.markCompleted(item.id, bytes, storage.readDurationMs(uri))
-        DownloadNotifications.showResult(applicationContext, item.id, item.title, success = true)
+        notifyResult(item, success = true)
         return Result.success()
+    }
+
+    /** A file of a post: the post's one notice, once its last file has finished (or failed). */
+    private suspend fun notifyResult(item: DownloadEntity, success: Boolean) {
+        val batchId = item.batchId
+        if (batchId == null) {
+            DownloadNotifications.showResult(applicationContext, item.id, item.title, success)
+            return
+        }
+        val files = dao.getBatch(batchId)
+        if (files.any { it.status in UNFINISHED }) return
+        DownloadNotifications.showPostResult(
+            applicationContext,
+            batchId,
+            title = item.postTitle ?: item.title,
+            saved = files.count { it.status == DownloadStatus.COMPLETED },
+            count = files.size,
+            allImages = files.all { it.kind == MediaKind.IMAGE },
+        )
     }
 
     private fun IOException.isStorageFull(): Boolean =
@@ -381,7 +400,7 @@ class DownloadWorker @AssistedInject constructor(
 
     private suspend fun fail(item: DownloadEntity, note: DownloadNote): Result {
         dao.updateStatus(item.id, DownloadStatus.FAILED, note.code)
-        DownloadNotifications.showResult(applicationContext, item.id, item.title, success = false)
+        notifyResult(item, success = false)
         return Result.failure()
     }
 
@@ -398,6 +417,7 @@ class DownloadWorker @AssistedInject constructor(
         private const val BUFFER_SIZE = 64 * 1024
         private const val NOTIFICATION_INTERVAL_MS = 1_000L
         private const val MAX_ATTEMPTS = 4
+        private val UNFINISHED = setOf(DownloadStatus.QUEUED, DownloadStatus.RUNNING, DownloadStatus.PAUSED)
 
         fun uniqueName(downloadId: Long) = "download-$downloadId"
     }

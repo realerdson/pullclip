@@ -37,6 +37,10 @@ data class DownloadEntity(
     val mp3: Boolean = false,
     /** Set when yt-dlp downloads it itself: item number (from 1) of [originUrl]. See [ResolvedMedia.extractorItem]. */
     val extractorItem: Int? = null,
+    /** Shared by the files of one link that gave several (a photo post): the id of its first. */
+    val batchId: Long? = null,
+    /** That post's title. */
+    val postTitle: String? = null,
 )
 
 /** The choices this download was found with. */
@@ -57,6 +61,8 @@ fun DownloadEntity.toDomain() = Download(
     note = DownloadNote.fromCode(errorMessage),
     createdAt = createdAt,
     originUrl = originUrl,
+    batchId = batchId,
+    postTitle = postTitle,
 )
 
 fun ResolvedMedia.toEntity(now: Long) = DownloadEntity(
@@ -78,4 +84,5 @@ fun ResolvedMedia.toEntity(now: Long) = DownloadEntity(
     highQuality = options.highQuality,
     mp3 = options.mp3,
     extractorItem = extractorItem,
+    postTitle = postTitle,
 )
