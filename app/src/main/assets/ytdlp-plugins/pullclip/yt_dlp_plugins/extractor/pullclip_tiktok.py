@@ -18,7 +18,12 @@ class PullClipTikTokPhotoIE(TikTokIE):
     def _real_extract(self, url):
         photo_id, user_id = self._match_valid_url(url).group('id', 'user_id')
         page_url = f'https://www.tiktok.com/@{user_id or "_"}/photo/{photo_id}'
-        data, status = self._extract_web_data_and_status(page_url, photo_id)
+        data, status = self._extract_web_data_and_status(page_url, photo_id, fatal=False)
+        if not data:
+            # TikTok's photo pages stopped carrying the post (it is loaded later, in the browser);
+            # the /video/ page of the same id still has it, photos included.
+            data, status = self._extract_web_data_and_status(
+                f'https://www.tiktok.com/@{user_id or "_"}/video/{photo_id}', photo_id)
 
         if status in (10216, 10222):
             # 10216: private post; 10222: private account

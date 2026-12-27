@@ -179,7 +179,7 @@ private fun StatusRow(download: Download, actions: DownloadActions) {
                 icon = Icons.Rounded.CheckCircle,
                 text = stringResource(R.string.download_complete),
                 tint = PullClipTheme.colors.success,
-                action = stringResource(if (download.kind == MediaKind.OTHER) R.string.open else R.string.play),
+                action = stringResource(if (download.kind == MediaKind.VIDEO || download.kind == MediaKind.AUDIO) R.string.play else R.string.open),
                 onAction = { actions.onOpen(download) },
             )
         }

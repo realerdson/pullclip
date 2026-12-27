@@ -73,6 +73,13 @@ class DownloadCardTest {
         assertEquals(listOf("open"), calls)
     }
 
+    @Test fun completedPictureOpens() {
+        show(download(DownloadStatus.COMPLETED, downloaded = 1_000).copy(kind = MediaKind.IMAGE, mimeType = "image/jpeg"))
+        compose.onNodeWithText("Play").assertDoesNotExist()
+        compose.onNodeWithText("Open").performClick()
+        assertEquals(listOf("open"), calls)
+    }
+
     @Test fun queuedShowsWhyItIsWaiting() {
         show(download(DownloadStatus.QUEUED, note = DownloadNote.ConnectionLost))
         compose.onNodeWithText("Connection lost. Retrying…").assertIsDisplayed()
