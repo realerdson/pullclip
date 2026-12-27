@@ -24,6 +24,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material.icons.rounded.BrightnessAuto
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -42,6 +45,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pullclip.app.R
 import com.pullclip.app.domain.model.AppRelease
+import com.pullclip.app.domain.model.ThemeMode
 import com.pullclip.app.presentation.theme.PullClipTheme
 import com.pullclip.app.presentation.util.UiText
 import com.pullclip.app.presentation.util.asString
@@ -57,6 +61,7 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
         onUpdate = viewModel::onUpdate,
         onHighQualityChange = viewModel::onHighQualityChange,
         onMp3Change = viewModel::onMp3Change,
+        onThemeModeChange = viewModel::onThemeModeChange,
         onCheckAppUpdate = viewModel::onCheckAppUpdate,
         onDownloadRelease = { context.openRelease(it) },
     )
@@ -69,6 +74,7 @@ fun SettingsContent(
     onUpdate: () -> Unit,
     onHighQualityChange: (Boolean) -> Unit,
     onMp3Change: (Boolean) -> Unit,
+    onThemeModeChange: (ThemeMode) -> Unit,
     onCheckAppUpdate: () -> Unit,
     onDownloadRelease: (AppRelease) -> Unit,
 ) {
@@ -90,6 +96,8 @@ fun SettingsContent(
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            AppearanceSection(state.themeMode, onThemeModeChange)
+            HorizontalDivider()
             QualitySection(state.highQuality, onHighQualityChange)
             HorizontalDivider()
             AudioFormatSection(state.mp3, onMp3Change)
@@ -126,6 +134,33 @@ private fun QualitySection(highQuality: Boolean, onChange: (Boolean) -> Unit) {
         Spacer(Modifier.width(12.dp))
         Switch(checked = highQuality, onCheckedChange = null)
     }
+}
+
+@Composable
+private fun AppearanceSection(mode: ThemeMode, onChange: (ThemeMode) -> Unit) {
+    Text(stringResource(R.string.settings_appearance_title), style = MaterialTheme.typography.titleMedium)
+    val modes = listOf(
+        Triple(ThemeMode.SYSTEM, Icons.Rounded.BrightnessAuto, R.string.theme_system),
+        Triple(ThemeMode.LIGHT, Icons.Rounded.LightMode, R.string.theme_light),
+        Triple(ThemeMode.DARK, Icons.Rounded.DarkMode, R.string.theme_dark),
+    )
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        modes.forEachIndexed { index, (value, icon, label) ->
+            SegmentedButton(
+                selected = mode == value,
+                onClick = { onChange(value) },
+                shape = SegmentedButtonDefaults.itemShape(index, modes.size),
+                icon = { SegmentedButtonDefaults.Icon(active = mode == value) { Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp)) } },
+            ) {
+                Text(stringResource(label), maxLines = 1)
+            }
+        }
+    }
+    Text(
+        stringResource(R.string.settings_appearance_body),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Composable

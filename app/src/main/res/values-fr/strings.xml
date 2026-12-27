@@ -141,6 +141,11 @@
     <!-- Video or audio, quality, and app updates -->
     <string name="mode_video">Vidéo</string>
     <string name="mode_audio">Audio seul</string>
+    <string name="settings_appearance_title">Apparence</string>
+    <string name="settings_appearance_body">Système suit le réglage de votre téléphone.</string>
+    <string name="theme_system">Système</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
     <string name="settings_quality_title">Qualité vidéo</string>
     <string name="settings_high_quality">Haute qualité (jusqu\'à 1080p)</string>
     <string name="settings_high_quality_body">YouTube et quelques autres sites séparent l\'image et le son. PullClip les assemble sur le téléphone, ce qui prend un peu plus de temps. Désactivé\u00A0: un seul fichier tout prêt, plus léger mais souvent en 360p seulement sur YouTube.</string>

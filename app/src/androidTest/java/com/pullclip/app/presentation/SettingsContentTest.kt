@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pullclip.app.domain.model.AppRelease
+import com.pullclip.app.domain.model.ThemeMode
 import com.pullclip.app.presentation.screens.settings.AppUpdateState
 import com.pullclip.app.presentation.screens.settings.SettingsContent
 import com.pullclip.app.presentation.screens.settings.SettingsUiState
@@ -23,7 +24,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Settings, driven by its state: quality, audio format, yt-dlp, and app updates when they are set up. */
+/** Settings, driven by its state: theme, quality, audio format, yt-dlp, and app updates when they are set up. */
 @RunWith(AndroidJUnit4::class)
 class SettingsContentTest {
     @get:Rule val compose = createComposeRule()
@@ -38,6 +39,7 @@ class SettingsContentTest {
                 onUpdate = { calls += "update" },
                 onHighQualityChange = { calls += "quality $it" },
                 onMp3Change = { calls += "mp3 $it" },
+                onThemeModeChange = { calls += "theme $it" },
                 onCheckAppUpdate = { calls += "check" },
                 onDownloadRelease = { calls += "get ${it.version}" },
             )
@@ -48,6 +50,14 @@ class SettingsContentTest {
         show(SettingsUiState(isLoading = false, version = "2026.12.12", highQuality = true))
         compose.onNodeWithText("High quality (up to 1080p)").assertIsOn().performClick()
         assertEquals(listOf("quality false"), calls)
+    }
+
+    @Test fun themeChoiceReportsTheChange() {
+        show(SettingsUiState(isLoading = false, version = "2026.12.12", themeMode = ThemeMode.SYSTEM))
+        compose.onNodeWithText("System").assertIsSelected()
+        compose.onNodeWithText("Dark").assertIsNotSelected().performClick()
+        compose.onNodeWithText("Light").performClick()
+        assertEquals(listOf("theme DARK", "theme LIGHT"), calls)
     }
 
     @Test fun audioFormatChoiceReportsTheChange() {

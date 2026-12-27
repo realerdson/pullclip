@@ -140,6 +140,11 @@
     <!-- Video or audio, quality, and app updates -->
     <string name="mode_video">Video</string>
     <string name="mode_audio">Sauti pekee</string>
+    <string name="settings_appearance_title">Mwonekano</string>
+    <string name="settings_appearance_body">Mfumo hufuata mpangilio wa simu yako.</string>
+    <string name="theme_system">Mfumo</string>
+    <string name="theme_light">Mwanga</string>
+    <string name="theme_dark">Giza</string>
     <string name="settings_quality_title">Ubora wa video</string>
     <string name="settings_high_quality">Ubora wa juu (hadi 1080p)</string>
     <string name="settings_high_quality_body">YouTube na tovuti nyingine chache huweka picha na sauti kando. PullClip huziunganisha kwenye simu, jambo linalochukua muda kidogo zaidi. Ikizimwa: faili moja iliyo tayari, ndogo zaidi lakini mara nyingi ni 360p tu kwenye YouTube.</string>

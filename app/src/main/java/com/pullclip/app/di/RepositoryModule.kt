@@ -16,6 +16,8 @@ import com.pullclip.app.domain.repository.ClipboardRepository
 import com.pullclip.app.domain.repository.DownloadRepository
 import com.pullclip.app.domain.repository.LinkResolver
 import com.pullclip.app.domain.repository.StorageSpace
+import com.pullclip.app.data.settings.PrefsAppearancePreferences
+import com.pullclip.app.domain.repository.AppearancePreferences
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -32,4 +34,5 @@ abstract class RepositoryModule {
     @Binds abstract fun bindStorageSpace(impl: AndroidStorageSpace): StorageSpace
     @Binds abstract fun bindDownloadPreferences(impl: PrefsDownloadPreferences): DownloadPreferences
     @Binds abstract fun bindAppUpdates(impl: GitHubAppUpdates): AppUpdates
+    @Binds abstract fun bindAppearancePreferences(impl: PrefsAppearancePreferences): AppearancePreferences
 }

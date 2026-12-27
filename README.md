@@ -49,7 +49,7 @@ app/src/main/java/com/pullclip/app/
 │   ├── worker/       DownloadWorker (foreground CoroutineWorker, resumes with Range), ProgressThrottle, notifications,
 │   │                 UpdateExtractorWorker (yt-dlp), AppUpdateWorker (PullClip), KeepPartialFilesWorker
 │   ├── update/       GitHubReleases, GitHubAppUpdates
-│   ├── settings/     PrefsDownloadPreferences (Video / Audio only, high quality)
+│   ├── settings/     PrefsDownloadPreferences (Video / Audio only, quality, MP3), PrefsAppearancePreferences (System / Light / Dark)
 │   ├── clipboard/    AndroidClipboardRepository
 │   └── repository/   DownloadRepositoryImpl (Room + WorkManager)
 ├── di/            Hilt modules

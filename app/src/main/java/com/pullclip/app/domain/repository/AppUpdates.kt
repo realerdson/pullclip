@@ -13,6 +13,9 @@ interface AppUpdates {
     /** The version running now, e.g. "1.0.0". */
     val currentVersion: String
 
-    /** The latest published release. @throws com.pullclip.app.domain.model.DownloadError.Unreachable */
-    suspend fun latest(): AppRelease
+    /**
+     * The latest published release; null while there is none yet.
+     * @throws com.pullclip.app.domain.model.DownloadError.Unreachable
+     */
+    suspend fun latest(): AppRelease?
 }

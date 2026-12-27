@@ -1,11 +1,19 @@
 package com.pullclip.app
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pullclip.app.domain.model.ThemeMode
+import com.pullclip.app.domain.repository.AppearancePreferences
 import com.pullclip.app.presentation.PullClipRoot
 import com.pullclip.app.presentation.share.IncomingLinks
 import com.pullclip.app.presentation.theme.PullClipTheme
@@ -16,6 +24,7 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
 
     @Inject lateinit var incomingLinks: IncomingLinks
+    @Inject lateinit var appearance: AppearancePreferences
 
     /** Goes up by one per link shared in while the app is open, so the UI can bring Home forward. */
     private val shares = mutableIntStateOf(0)
@@ -25,7 +34,19 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         if (savedInstanceState == null) handleShare(intent)
         setContent {
-            PullClipTheme { PullClipRoot(shareCount = shares.intValue) }
+            val mode by appearance.themeMode.collectAsStateWithLifecycle()
+            val dark = when (mode) {
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+            // Status and navigation bar icons follow the app's colours, not only the phone's setting.
+            DisposableEffect(dark) {
+                val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                onDispose {}
+            }
+            PullClipTheme(darkTheme = dark) { PullClipRoot(shareCount = shares.intValue) }
         }
     }
 

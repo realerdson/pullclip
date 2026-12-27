@@ -25,7 +25,7 @@ class GitHubAppUpdates @Inject constructor(private val client: OkHttpClient) : A
     override val isEnabled: Boolean get() = repo.isNotEmpty()
     override val currentVersion: String get() = BuildConfig.VERSION_NAME
 
-    override suspend fun latest(): AppRelease = withContext(Dispatchers.IO) {
+    override suspend fun latest(): AppRelease? = withContext(Dispatchers.IO) {
         check(isEnabled) { "No release repository configured" }
         val request = Request.Builder()
             .url("https://api.github.com/repos/$repo/releases/latest")
@@ -33,6 +33,8 @@ class GitHubAppUpdates @Inject constructor(private val client: OkHttpClient) : A
             .build()
         val body = try {
             client.newCall(request).execute().use { response ->
+                // GitHub answers 404 for a repository with no release yet.
+                if (response.code == 404) return@withContext null
                 if (!response.isSuccessful) throw DownloadError.Unreachable("release check answered ${response.code}")
                 response.body.string()
             }

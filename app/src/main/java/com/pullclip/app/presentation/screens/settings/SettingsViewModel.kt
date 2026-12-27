@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.pullclip.app.R
 import com.pullclip.app.domain.model.AppRelease
 import com.pullclip.app.domain.model.DownloadError
+import com.pullclip.app.domain.model.ThemeMode
 import com.pullclip.app.domain.repository.AppUpdates
+import com.pullclip.app.domain.repository.AppearancePreferences
 import com.pullclip.app.domain.repository.DownloadPreferences
 import com.pullclip.app.domain.usecase.CheckAppUpdateUseCase
 import com.pullclip.app.domain.usecase.GetExtractorVersionUseCase
@@ -31,6 +33,7 @@ data class SettingsUiState(
     val messageIsError: Boolean = false,
     /** Up to 1080p, joining picture and sound where a site keeps them apart. */
     val highQuality: Boolean = true,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
     /** Audio only saves MP3 (converted on the phone) rather than the site's own sound. */
     val mp3: Boolean = false,
     val app: AppUpdateState = AppUpdateState(),
@@ -54,6 +57,7 @@ class SettingsViewModel @Inject constructor(
     private val getVersion: GetExtractorVersionUseCase,
     private val updateExtractor: UpdateExtractorUseCase,
     private val preferences: DownloadPreferences,
+    private val appearance: AppearancePreferences,
     private val checkAppUpdate: CheckAppUpdateUseCase,
     appUpdates: AppUpdates,
 ) : ViewModel() {
@@ -62,6 +66,7 @@ class SettingsViewModel @Inject constructor(
         SettingsUiState(
             highQuality = preferences.options.value.highQuality,
             mp3 = preferences.options.value.mp3,
+            themeMode = appearance.themeMode.value,
             app = AppUpdateState(isEnabled = appUpdates.isEnabled, currentVersion = appUpdates.currentVersion),
         ),
     )
@@ -75,11 +80,16 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             preferences.options.collect { options -> _state.update { it.copy(highQuality = options.highQuality, mp3 = options.mp3) } }
         }
+        viewModelScope.launch {
+            appearance.themeMode.collect { mode -> _state.update { it.copy(themeMode = mode) } }
+        }
     }
 
     fun onHighQualityChange(value: Boolean) = preferences.setHighQuality(value)
 
     fun onMp3Change(value: Boolean) = preferences.setMp3(value)
+
+    fun onThemeModeChange(mode: ThemeMode) = appearance.setThemeMode(mode)
 
     fun onUpdate() {
         if (!_state.value.canUpdate) return
