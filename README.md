@@ -75,6 +75,7 @@ ViewModels call only use cases. Use cases see only domain interfaces. Room entit
 | Long pauses | Android deletes pending files about a week after they were last marked pending. Pausing renews that, and `KeepPartialFilesWorker` renews every partial file daily. |
 | Scoped Storage | MediaStore insert with `IS_PENDING` → stream → publish. Saves to Movies/Music/Pictures/Download `/PullClip`. No storage permission needed. |
 | Notifications (Android 13+) | `POST_NOTIFICATIONS` is requested on the first download. The download runs whether or not it's granted. |
+| Failure notices | A failed download (or a post with failed files) notifies on its own channel, **Download problems**, which can make a sound while progress stays quiet. It says why, in the app's words, and offers **Retry** (`RetryDownloadReceiver`) unless trying again can't help (private, deleted, login-only…; `DownloadNote.canRetry`), plus **Free up space** when storage is full. |
 
 ## Scope and yt-dlp
 

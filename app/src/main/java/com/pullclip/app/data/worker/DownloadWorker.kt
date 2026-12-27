@@ -336,15 +336,19 @@ class DownloadWorker @AssistedInject constructor(
     private suspend fun complete(item: DownloadEntity, uri: Uri, bytes: Long): Result {
         storage.publish(uri)
         dao.markCompleted(item.id, bytes, storage.readDurationMs(uri))
-        notifyResult(item, success = true)
+        notifyResult(item, failure = null)
         return Result.success()
     }
 
-    /** A file of a post: the post's one notice, once its last file has finished (or failed). */
-    private suspend fun notifyResult(item: DownloadEntity, success: Boolean) {
+    /**
+     * Finished, or failed for [failure]. A file of a post: the post's one notice, once its last
+     * file has finished (or failed).
+     */
+    private suspend fun notifyResult(item: DownloadEntity, failure: DownloadNote?) {
         val batchId = item.batchId
         if (batchId == null) {
-            DownloadNotifications.showResult(applicationContext, item.id, item.title, success)
+            if (failure == null) DownloadNotifications.showCompleted(applicationContext, item.id, item.title)
+            else DownloadNotifications.showFailed(applicationContext, item.id, item.title, failure)
             return
         }
         val files = dao.getBatch(batchId)
@@ -356,6 +360,8 @@ class DownloadWorker @AssistedInject constructor(
             saved = files.count { it.status == DownloadStatus.COMPLETED },
             count = files.size,
             allImages = files.all { it.kind == MediaKind.IMAGE },
+            // Cancelled ones were the user's choice, not a failure to report.
+            failures = files.filter { it.status == DownloadStatus.FAILED }.map { it.id to DownloadNote.fromCode(it.errorMessage) },
         )
     }
 
@@ -400,7 +406,7 @@ class DownloadWorker @AssistedInject constructor(
 
     private suspend fun fail(item: DownloadEntity, note: DownloadNote): Result {
         dao.updateStatus(item.id, DownloadStatus.FAILED, note.code)
-        notifyResult(item, success = false)
+        notifyResult(item, failure = note)
         return Result.failure()
     }
 

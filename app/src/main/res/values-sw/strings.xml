@@ -184,4 +184,8 @@
         <item quantity="other">Faili %d zimehifadhiwa</item>
     </plurals>
     <string name="post_some_saved">%1$d kati ya %2$d zimehifadhiwa</string>
+    <!-- Failure notifications -->
+    <string name="notification_channel_problems">Matatizo ya upakuaji</string>
+    <string name="notification_channel_problems_body">Upakuaji ukishindwa: sababu, na njia ya kujaribu tena.</string>
+    <string name="notify_free_space">Futa nafasi</string>
 </resources>

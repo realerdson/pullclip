@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="window_background">#FFFAF8FC</color>
+    <!-- Notification accents: the brand violet, and a rose that fits beside it for problems. -->
+    <color name="notification_accent">#FF7E22CE</color>
+    <color name="notification_problem">#FFE11D48</color>
 </resources>

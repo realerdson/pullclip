@@ -189,4 +189,8 @@
         <item quantity="other">%d fichiers enregistrés</item>
     </plurals>
     <string name="post_some_saved">%1$d sur %2$d enregistrés</string>
+    <!-- Failure notifications -->
+    <string name="notification_channel_problems">Problèmes de téléchargement</string>
+    <string name="notification_channel_problems_body">Quand un téléchargement échoue\u00A0: pourquoi, et de quoi réessayer.</string>
+    <string name="notify_free_space">Libérer de l\'espace</string>
 </resources>

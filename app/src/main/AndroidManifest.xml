@@ -51,6 +51,10 @@
             android:name=".data.worker.PauseDownloadReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".data.worker.RetryDownloadReceiver"
+            android:exported="false" />
+
         <service
             android:name=".presentation.tile.ClipboardTileService"
             android:exported="true"

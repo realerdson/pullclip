@@ -189,4 +189,8 @@
         <item quantity="other">%d arquivos salvos</item>
     </plurals>
     <string name="post_some_saved">%1$d de %2$d salvos</string>
+    <!-- Failure notifications -->
+    <string name="notification_channel_problems">Problemas de download</string>
+    <string name="notification_channel_problems_body">Quando um download falha: o motivo e como tentar de novo.</string>
+    <string name="notify_free_space">Liberar espaço</string>
 </resources>

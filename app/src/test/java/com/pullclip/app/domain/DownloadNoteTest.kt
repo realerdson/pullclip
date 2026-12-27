@@ -4,6 +4,8 @@ import com.pullclip.app.domain.model.DownloadNote
 import com.pullclip.app.domain.model.ExtractFailure
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class DownloadNoteTest {
@@ -34,5 +36,16 @@ class DownloadNoteTest {
         val old = "Connection lost. Retrying…"
         assertEquals(DownloadNote.Legacy(old), DownloadNote.fromCode(old))
         assertEquals(DownloadNote.Legacy("http:abc"), DownloadNote.fromCode("http:abc"))
+    }
+
+    @Test fun retryIsOfferedOnlyWhenItCanHelp() {
+        assertTrue(DownloadNote.NetworkFailed.canRetry)
+        assertTrue(DownloadNote.StorageFull.canRetry)
+        assertTrue(DownloadNote.HttpError(503).canRetry)
+        assertTrue(DownloadNote.ExtractError(ExtractFailure.RATE_LIMITED).canRetry)
+        assertTrue(DownloadNote.ExtractError(ExtractFailure.OTHER).canRetry)
+        for (reason in listOf(ExtractFailure.PRIVATE, ExtractFailure.LOGIN_REQUIRED, ExtractFailure.UNAVAILABLE, ExtractFailure.NO_FILE)) {
+            assertFalse(DownloadNote.ExtractError(reason).canRetry)
+        }
     }
 }

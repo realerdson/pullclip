@@ -7,6 +7,13 @@ package com.pullclip.app.domain.model
 sealed interface DownloadNote {
     val code: String
 
+    /**
+     * Whether trying again can help: not for a post that is private, deleted, behind a login or
+     * that has nothing to save, which stays so however often it is tried.
+     */
+    val canRetry: Boolean
+        get() = this !is ExtractError || reason == ExtractFailure.RATE_LIMITED || reason == ExtractFailure.OTHER
+
     /** Waiting: the server returned a temporary error and the worker will try again. */
     data object ServerBusy : DownloadNote { override val code = "server_busy" }
 
@@ -40,10 +47,15 @@ sealed interface DownloadNote {
         private const val HTTP_PREFIX = "http:"
         private const val EXTRACT_PREFIX = "extract:"
 
-        private val byCode = listOf(
-            ServerBusy, ConnectionLost, WaitingToResume, StorageFull,
-            UnexpectedRange, NoData, NetworkFailed, Unexpected,
-        ).associateBy { it.code }
+        // Lazy: built when first needed. Built with the class, it would run while a note object
+        // is still being created (the interface's default methods make the JVM set it up then)
+        // and hold a null for that note.
+        private val byCode by lazy {
+            listOf(
+                ServerBusy, ConnectionLost, WaitingToResume, StorageFull,
+                UnexpectedRange, NoData, NetworkFailed, Unexpected,
+            ).associateBy { it.code }
+        }
 
         fun fromCode(code: String?): DownloadNote? = when {
             code.isNullOrBlank() -> null
