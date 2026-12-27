@@ -59,6 +59,10 @@ interface DownloadDao {
     @Query("UPDATE downloads SET status = CASE WHEN status IN ('PAUSED', 'CANCELLED') THEN status ELSE 'RUNNING' END, downloadedBytes = :downloaded, totalBytes = :total, errorMessage = NULL WHERE id = :id")
     suspend fun updateProgress(id: Long, downloaded: Long, total: Long)
 
+    /** The file came out as another type than expected (yt-dlp chose it): its real name and type. */
+    @Query("UPDATE downloads SET fileName = :fileName, mimeType = :mimeType WHERE id = :id")
+    suspend fun setFile(id: Long, fileName: String, mimeType: String)
+
     @Query("UPDATE downloads SET contentUri = :uri WHERE id = :id")
     suspend fun setContentUri(id: Long, uri: String?)
 

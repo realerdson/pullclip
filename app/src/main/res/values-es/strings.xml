@@ -206,4 +206,13 @@
         <item quantity="many">%d fotos iniciadas</item>
         <item quantity="other">%d fotos iniciadas</item>
     </plurals>
+    <!-- Gallery, photo viewer and player controls -->
+    <string name="gallery">Galería</string>
+    <string name="gallery_empty_title">Aún no hay fotos</string>
+    <string name="gallery_empty_body">Las fotos que guardes de TikTok e Instagram aparecen aquí.</string>
+    <string name="player_repeat">Repetir</string>
+    <string name="player_back_10">Retroceder 10 segundos</string>
+    <string name="player_forward_10">Avanzar 10 segundos</string>
+    <string name="player_stop">Detener</string>
+    <string name="player_speed">Velocidad de reproducción: %1$s</string>
 </resources>

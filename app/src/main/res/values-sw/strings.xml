@@ -198,4 +198,13 @@
         <item quantity="one">Upakuaji wa picha %d umeanza</item>
         <item quantity="other">Upakuaji wa picha %d umeanza</item>
     </plurals>
+    <!-- Gallery, photo viewer and player controls -->
+    <string name="gallery">Picha</string>
+    <string name="gallery_empty_title">Bado hakuna picha</string>
+    <string name="gallery_empty_body">Picha unazohifadhi kutoka TikTok na Instagram zinaonekana hapa.</string>
+    <string name="player_repeat">Rudia</string>
+    <string name="player_back_10">Rudi nyuma sekunde 10</string>
+    <string name="player_forward_10">Songa mbele sekunde 10</string>
+    <string name="player_stop">Simamisha</string>
+    <string name="player_speed">Kasi ya kucheza: %1$s</string>
 </resources>

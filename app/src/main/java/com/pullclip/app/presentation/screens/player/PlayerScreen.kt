@@ -2,6 +2,8 @@ package com.pullclip.app.presentation.screens.player
 
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,6 +58,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
@@ -63,6 +68,7 @@ import com.pullclip.app.R
 import com.pullclip.app.domain.model.Download
 import com.pullclip.app.domain.model.DownloadStatus
 import com.pullclip.app.domain.model.MediaKind
+import com.pullclip.app.presentation.components.FileTypeBadge
 import com.pullclip.app.presentation.theme.PullClipTheme
 import com.pullclip.app.presentation.util.asString
 import com.pullclip.app.presentation.util.formatBytes
@@ -143,7 +149,11 @@ private fun ReadyContent(download: Download) {
                 add(formatBytes(download.totalBytes))
                 download.durationMs?.let { add(formatDuration(it)) }
             }.joinToString(" · ")
-            Text(details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                FileTypeBadge(download.fileType, download.kind)
+                Spacer(Modifier.size(8.dp))
+                Text(details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             Spacer(Modifier.height(16.dp))
             if (download.status == DownloadStatus.COMPLETED) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -202,6 +212,17 @@ private fun MediaPlayer(uri: String, audioOnly: Boolean) {
         }
     }
     DisposableEffect(player) { onDispose { player.release() } }
+    // The picture's own shape once known; a tall phone video gets a taller frame, up to 4:5.
+    var aspect by remember(player) { mutableFloatStateOf(16f / 9f) }
+    DisposableEffect(player) {
+        val listener = object : Player.Listener {
+            override fun onVideoSizeChanged(size: VideoSize) {
+                if (size.width > 0 && size.height > 0) aspect = size.width * size.pixelWidthHeightRatio / size.height
+            }
+        }
+        player.addListener(listener)
+        onDispose { player.removeListener(listener) }
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         savedPosition = player.currentPosition // ON_STOP comes before state is saved on rotation
         player.pause()
@@ -214,29 +235,33 @@ private fun MediaPlayer(uri: String, audioOnly: Boolean) {
         ) {
             Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = Color.White, modifier = Modifier.size(72.dp))
         }
-    }
-    AndroidView(
-        factory = { ctx ->
-            PlayerView(ctx).apply {
-                this.player = player
-                setShowNextButton(false)
-                setShowPreviousButton(false)
-                if (audioOnly) {
-                    controllerShowTimeoutMs = 0
-                    controllerHideOnTouch = false
-                    artworkDisplayMode = PlayerView.ARTWORK_DISPLAY_MODE_OFF
-                    setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
+    } else {
+        // The picture only: the controls are PullClip's own, below it. Tapping it plays or pauses.
+        AndroidView(
+            factory = { ctx ->
+                PlayerView(ctx).apply {
+                    this.player = player
+                    useController = false
                 }
-            }
-        },
-        update = { it.player = player },
-        modifier = if (audioOnly) {
-            Modifier.fillMaxWidth().height(120.dp)
-        } else {
-            Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)
-        },
-    )
+            },
+            update = { it.player = player },
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(aspect.coerceIn(MIN_FRAME_ASPECT, MAX_FRAME_ASPECT))
+                .background(Color.Black)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                ) { if (player.isPlaying) player.pause() else player.play() },
+        )
+    }
+    Spacer(Modifier.height(8.dp))
+    PlayerControls(player)
 }
+
+/** The video frame's narrowest (4:5, for tall phone videos) and widest shapes. */
+private const val MIN_FRAME_ASPECT = 0.8f
+private const val MAX_FRAME_ASPECT = 2.4f
 
 @Composable
 private fun Centered(content: @Composable () -> Unit) {

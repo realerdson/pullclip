@@ -88,6 +88,8 @@ fun DownloadCard(download: Download, actions: DownloadActions, modifier: Modifie
                 )
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    FileTypeBadge(download.fileType, download.kind)
+                    Spacer(Modifier.width(8.dp))
                     Icon(
                         Icons.Rounded.SdStorage,
                         contentDescription = null,

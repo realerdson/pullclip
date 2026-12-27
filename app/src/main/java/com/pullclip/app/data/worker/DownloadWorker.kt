@@ -288,6 +288,7 @@ class DownloadWorker @AssistedInject constructor(
             renamed to MediaHeaders.resolveMime(null, renamed)
         }
         val uri = storage.createPending(name, mime, item.kind)
+        if (name != item.fileName) dao.setFile(item.id, name, mime)
         dao.setContentUri(item.id, uri.toString())
         withContext(Dispatchers.IO) {
             file.inputStream().use { input -> storage.openOutput(uri, append = false).use { input.copyTo(it, BUFFER_SIZE) } }

@@ -78,3 +78,16 @@ fun List<Download>.groupIntoPosts(): List<DownloadListItem> {
         }
     }
 }
+
+/**
+ * The finished pictures, for the gallery: newest first, but a post's in their own order
+ * (1, 2, 3…), so swiping through it follows the post.
+ */
+fun List<Download>.photos(): List<Download> = groupIntoPosts()
+    .flatMap { item ->
+        when (item) {
+            is DownloadListItem.Single -> listOf(item.download)
+            is DownloadListItem.Post -> item.post.downloads
+        }
+    }
+    .filter { it.kind == MediaKind.IMAGE && it.status == DownloadStatus.COMPLETED && it.contentUri != null }

@@ -34,6 +34,23 @@ data class Download(
 
     val sizeKnown: Boolean get() = totalBytes > 0
 
+    /** "MP4", "M4A", "MP3", "JPG"…: the file's type, from its name, else from its MIME type. */
+    val fileType: String
+        get() {
+            val ext = fileName.substringAfterLast('.', "").takeIf { it.isNotBlank() && it.length <= 5 && it.all(Char::isLetterOrDigit) }
+                ?: mimeType.substringAfter('/', "").substringBefore(';').let { sub ->
+                    when (sub) {
+                        "mpeg" -> if (kind == MediaKind.AUDIO) "mp3" else "mpg"
+                        "mp4" -> if (kind == MediaKind.AUDIO) "m4a" else "mp4"
+                        else -> sub.takeIf { it.isNotBlank() && it.length <= 5 } ?: "file"
+                    }
+                }
+            return when (val type = ext.lowercase()) {
+                "jpeg" -> "JPG"
+                else -> type.uppercase()
+            }
+        }
+
     /** 0f..1f, or null when the server did not tell us the size. */
     val progress: Float?
         get() = if (sizeKnown) (downloadedBytes.toFloat() / totalBytes).coerceIn(0f, 1f) else null

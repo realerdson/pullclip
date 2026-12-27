@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -33,6 +34,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.pullclip.app.R
 import com.pullclip.app.presentation.screens.downloads.DownloadsScreen
+import com.pullclip.app.domain.model.Download
+import com.pullclip.app.domain.model.MediaKind
+import com.pullclip.app.presentation.screens.gallery.GalleryScreen
+import com.pullclip.app.presentation.screens.gallery.PhotoViewerScreen
 import com.pullclip.app.presentation.screens.home.HomeScreen
 import com.pullclip.app.presentation.screens.player.PlayerScreen
 import com.pullclip.app.presentation.screens.settings.SettingsScreen
@@ -42,6 +47,10 @@ import kotlinx.serialization.Serializable
 @Serializable data object HomeRoute
 @Serializable data object DownloadsRoute
 @Serializable data class PlayerRoute(val downloadId: Long)
+@Serializable data object GalleryRoute
+
+/** Photos from [downloadId] on: those of post [batchId], or with -1 all of them. */
+@Serializable data class PhotoViewerRoute(val downloadId: Long, val batchId: Long = -1)
 @Serializable data object SettingsRoute
 
 private data class Tab(val route: Any, val label: Int, val icon: ImageVector)
@@ -49,6 +58,12 @@ private data class Tab(val route: Any, val label: Int, val icon: ImageVector)
 private val tabs = listOf(
     Tab(HomeRoute, R.string.home, Icons.Rounded.Home),
     Tab(DownloadsRoute, R.string.downloads, Icons.Rounded.Download),
+    Tab(GalleryRoute, R.string.gallery, Icons.Rounded.PhotoLibrary),
+)
+
+/** Pictures open in the photo viewer (with the rest of their post); videos and sound in the player. */
+private fun NavHostController.open(download: Download) = navigate(
+    if (download.kind == MediaKind.IMAGE) PhotoViewerRoute(download.id, download.batchId ?: -1) else PlayerRoute(download.id),
 )
 
 @Composable
@@ -62,7 +77,7 @@ fun PullClipRoot(shareCount: Int = 0) {
     val snackbar = remember { SnackbarHostState() }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
-    val showTabs = destination != null && (destination.hasRoute(HomeRoute::class) || destination.hasRoute(DownloadsRoute::class))
+    val showTabs = destination != null && tabs.any { destination.hasRoute(it.route::class) }
 
     Box(Modifier.fillMaxSize().background(PullClipTheme.colors.background)) {
         Scaffold(
@@ -95,12 +110,18 @@ fun PullClipRoot(shareCount: Int = 0) {
                     HomeScreen(
                         snackbar = snackbar,
                         onOpenDownloads = { navController.switchTab(DownloadsRoute) },
-                        onOpenDownload = { navController.navigate(PlayerRoute(it)) },
+                        onOpenDownload = { navController.open(it) },
                         onOpenSettings = { navController.navigate(SettingsRoute) },
                     )
                 }
                 composable<DownloadsRoute> {
-                    DownloadsScreen(onOpenDownload = { navController.navigate(PlayerRoute(it)) })
+                    DownloadsScreen(onOpenDownload = { navController.open(it) })
+                }
+                composable<GalleryRoute> {
+                    GalleryScreen(onOpenPhoto = { navController.navigate(PhotoViewerRoute(it.id)) })
+                }
+                composable<PhotoViewerRoute> {
+                    PhotoViewerScreen(onBack = { navController.popBackStack() })
                 }
                 composable<PlayerRoute> {
                     PlayerScreen(onBack = { navController.popBackStack() })

@@ -95,6 +95,10 @@ fun PostCard(post: DownloadPost, actions: DownloadActions, modifier: Modifier = 
                 )
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    // A carousel can mix them: "JPG, MP4".
+                    val types = post.downloads.map { it.fileType }.distinct()
+                    FileTypeBadge(types.take(2).joinToString(", "), post.downloads.map { it.kind }.distinct().singleOrNull())
+                    Spacer(Modifier.width(8.dp))
                     Icon(
                         Icons.Rounded.Collections,
                         contentDescription = null,

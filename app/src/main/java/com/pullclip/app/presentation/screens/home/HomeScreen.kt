@@ -77,6 +77,7 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pullclip.app.R
+import com.pullclip.app.domain.model.Download
 import com.pullclip.app.domain.util.LinkParser
 import com.pullclip.app.presentation.components.DownloadActions
 import com.pullclip.app.presentation.components.DownloadListItemCard
@@ -98,7 +99,7 @@ private enum class Sheet { HowTo, Faq }
 fun HomeScreen(
     snackbar: SnackbarHostState,
     onOpenDownloads: () -> Unit,
-    onOpenDownload: (Long) -> Unit,
+    onOpenDownload: (Download) -> Unit,
     onOpenSettings: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -171,7 +172,7 @@ fun HomeScreen(
         onUseSuggestion = viewModel::onUseSuggestion,
         onDismissSuggestion = viewModel::onDismissSuggestion,
         actions = DownloadActions(
-            onOpen = { onOpenDownload(it.id) },
+            onOpen = onOpenDownload,
             onCancel = { viewModel.onCancel(it.id) },
             onRetry = { viewModel.onRetry(it.id) },
             onPause = { viewModel.onPause(it.id) },

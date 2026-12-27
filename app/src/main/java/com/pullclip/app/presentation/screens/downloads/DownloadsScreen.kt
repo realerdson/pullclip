@@ -27,18 +27,19 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pullclip.app.R
+import com.pullclip.app.domain.model.Download
 import com.pullclip.app.presentation.components.DownloadActions
 import com.pullclip.app.presentation.components.DownloadListItemCard
 import com.pullclip.app.presentation.components.EmptyState
 
 @Composable
-fun DownloadsScreen(onOpenDownload: (Long) -> Unit, viewModel: DownloadsViewModel = hiltViewModel()) {
+fun DownloadsScreen(onOpenDownload: (Download) -> Unit, viewModel: DownloadsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     DownloadsContent(
         state = state,
         onFilterChange = viewModel::onFilterChange,
         actions = DownloadActions(
-            onOpen = { onOpenDownload(it.id) },
+            onOpen = onOpenDownload,
             onCancel = { viewModel.onCancel(it.id) },
             onRetry = { viewModel.onRetry(it.id) },
             onPause = { viewModel.onPause(it.id) },
