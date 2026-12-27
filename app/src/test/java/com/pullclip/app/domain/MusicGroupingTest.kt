@@ -60,4 +60,15 @@ class MusicGroupingTest {
         assertEquals(42L, Track.idFromUri("content://media/external_primary/audio/media/42"))
         assertEquals(0L, Track.idFromUri("file:///sdcard/a.mp3"))
     }
+
+    @Test fun downloadUrisAreSavedUnderTheLibrarySpelling() {
+        assertEquals("content://media/external/audio/media/42", Track.libraryUri("content://media/external_primary/audio/media/42"))
+        assertEquals("content://media/external/audio/media/42", Track.libraryUri("content://media/external/audio/media/42"))
+        assertEquals("file:///sdcard/a.mp3", Track.libraryUri("file:///sdcard/a.mp3"))
+    }
+
+    @Test fun playlistFindsASongSavedFromDownloads() {
+        val playlist = Playlist(1, "Mix", listOf("content://media/external_primary/audio/media/4"))
+        assertEquals(listOf(4L), MusicGrouping.songsOf(playlist, songs).map { it.id })
+    }
 }

@@ -252,6 +252,9 @@
     <string name="music_play_next">Lire ensuite</string>
     <string name="music_add_to_queue">Ajouter à la file</string>
     <string name="music_add_to_playlist">Ajouter à une playlist</string>
+    <string name="music_added_to_playlist">Ajoutée à %1$s</string>
+    <string name="music_already_in_playlist">Déjà dans %1$s</string>
+    <string name="music_in_playlist">Dans cette playlist</string>
     <string name="music_unfavourite">Retirer des favoris</string>
     <string name="music_favourite_add">Ajouter aux favoris</string>
     <string name="music_remove_from_playlist">Retirer de la playlist</string>

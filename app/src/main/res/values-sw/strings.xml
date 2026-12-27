@@ -244,6 +244,9 @@
     <string name="music_play_next">Cheza unaofuata</string>
     <string name="music_add_to_queue">Ongeza kwenye foleni</string>
     <string name="music_add_to_playlist">Ongeza kwenye orodha</string>
+    <string name="music_added_to_playlist">Imeongezwa kwenye %1$s</string>
+    <string name="music_already_in_playlist">Tayari iko kwenye %1$s</string>
+    <string name="music_in_playlist">Iko kwenye orodha hii</string>
     <string name="music_unfavourite">Ondoa kwenye pendwa</string>
     <string name="music_favourite_add">Ongeza kwenye pendwa</string>
     <string name="music_remove_from_playlist">Ondoa kwenye orodha</string>

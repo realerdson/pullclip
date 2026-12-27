@@ -23,6 +23,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -258,6 +259,7 @@ fun AddToPlaylistDialog(
     onPick: (Playlist) -> Unit,
     onNew: () -> Unit,
     onDismiss: () -> Unit,
+    contains: (Playlist) -> Boolean = { false },
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -282,6 +284,14 @@ fun AddToPlaylistDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Text(playlist.name, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        if (contains(playlist)) {
+                            Icon(
+                                Icons.Rounded.Check,
+                                contentDescription = stringResource(R.string.music_in_playlist),
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(end = 8.dp).size(18.dp),
+                            )
+                        }
                         Text(
                             "${playlist.trackUris.size}",
                             style = MaterialTheme.typography.bodySmall,

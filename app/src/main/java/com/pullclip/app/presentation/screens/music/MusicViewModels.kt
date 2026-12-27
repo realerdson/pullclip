@@ -44,7 +44,10 @@ data class MusicLibraryState(
     val playingUri: String? = null,
 ) {
     val downloaded: List<Track> by lazy { tracks.filter { it.fromPullClip } }
-    val favouriteTracks: List<Track> by lazy { tracks.filter { it.uri in favourites } }
+    val favouriteTracks: List<Track> by lazy {
+        val keys = favourites.mapTo(HashSet(), Track::libraryUri)
+        tracks.filter { it.uri in keys }
+    }
     val albums: List<Album> by lazy { MusicGrouping.albums(tracks) }
     val artists: List<Artist> by lazy { MusicGrouping.artists(tracks) }
     val folders: List<MusicFolder> by lazy { MusicGrouping.folders(tracks) }
@@ -137,7 +140,8 @@ class NowPlayingViewModel @Inject constructor(
         }
 
     val state: StateFlow<NowPlayingState> = combine(player.state, playlistRepository.favourites, found) { playback, favourites, info ->
-        NowPlayingState(playback, playback.current?.uri in favourites, info)
+        val key = playback.current?.uri?.let(Track::libraryUri)
+        NowPlayingState(playback, key != null && favourites.any { Track.libraryUri(it) == key }, info)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NowPlayingState(player.state.value))
 
     val playlists: StateFlow<List<Playlist>> = playlistRepository.playlists
@@ -160,20 +164,37 @@ class NowPlayingViewModel @Inject constructor(
     fun moveInQueue(from: Int, to: Int) = player.moveInQueue(from, to)
     fun stop() = player.stop()
 
+    /** The playing song's key in playlists and favourites. */
+    private val currentKey: String? get() = player.state.value.current?.uri?.let(Track::libraryUri)
+
     fun toggleFavourite() {
-        val track = player.state.value.current ?: return
+        val key = currentKey ?: return
         val now = !state.value.favourite
-        viewModelScope.launch { playlistRepository.setFavourite(track.uri, now) }
+        val raw = player.state.value.current?.uri
+        viewModelScope.launch {
+            playlistRepository.setFavourite(key, now)
+            // An older entry saved under the other spelling goes too.
+            if (!now && raw != null && raw != key) playlistRepository.setFavourite(raw, false)
+        }
     }
 
-    fun addCurrentToPlaylist(playlist: Playlist) {
-        val track = player.state.value.current ?: return
-        viewModelScope.launch { playlistRepository.addToPlaylist(playlist.id, listOf(track.uri)) }
+    /** Whether the playing song is already in [playlist]. */
+    fun currentIsIn(playlist: Playlist): Boolean {
+        val key = currentKey ?: return false
+        return playlist.trackUris.any { Track.libraryUri(it) == key }
+    }
+
+    /** Adds the playing song at the end of [playlist]; false when it was already there. */
+    fun addCurrentToPlaylist(playlist: Playlist): Boolean {
+        val key = currentKey ?: return false
+        if (currentIsIn(playlist)) return false
+        viewModelScope.launch { playlistRepository.addToPlaylist(playlist.id, listOf(key)) }
+        return true
     }
 
     fun createPlaylistWithCurrent(name: String) {
-        val track = player.state.value.current ?: return
-        viewModelScope.launch { playlistRepository.createPlaylist(name, listOf(track.uri)) }
+        val key = currentKey ?: return
+        viewModelScope.launch { playlistRepository.createPlaylist(name, listOf(key)) }
     }
 
     /**

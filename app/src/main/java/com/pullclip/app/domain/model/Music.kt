@@ -29,6 +29,15 @@ data class Track(
 
         /** The phone index id in a content URI, "…/audio/media/42" → 42 (else 0), to match URI spellings. */
         fun idFromUri(uri: String): Long = uri.substringAfterLast('/').toLongOrNull() ?: 0
+
+        /**
+         * The spelling the library uses for a song's URI ("content://media/external/audio/media/42"), so a
+         * song played from Downloads ("…/external_primary/…") is saved under the same key in playlists and favourites.
+         */
+        fun libraryUri(uri: String): String {
+            val id = idFromUri(uri)
+            return if (id > 0 && uri.startsWith("content://media/") && "/audio/media/" in uri) "content://media/external/audio/media/$id" else uri
+        }
     }
 }
 

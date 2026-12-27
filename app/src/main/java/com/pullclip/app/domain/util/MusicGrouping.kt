@@ -35,7 +35,7 @@ object MusicGrouping {
     /** A playlist's songs in its order; songs no longer on the phone are left out. */
     fun songsOf(playlist: Playlist, tracks: List<Track>): List<Track> {
         val byUri = tracks.associateBy { it.uri }
-        return playlist.trackUris.mapNotNull { byUri[it] }
+        return playlist.trackUris.mapNotNull { byUri[it] ?: byUri[Track.libraryUri(it)] }
     }
 
     /** Songs whose title, artist or album contains every word of [query], ignoring case. */
