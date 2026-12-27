@@ -25,6 +25,15 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // LAME, built from source (src/main/cpp), for the MP3 audio format.
+    ndkVersion = "30.0.16248370"
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "4.1.2"
+        }
+    }
+
     // Release signing. The upload key and its passwords live outside the project
     // (default ~/.android/pullclip/keystore.properties; override with PULLCLIP_SIGNING_PROPERTIES)
     // so they never end up in the source tree. Without the file the release build is unsigned.
@@ -74,6 +83,9 @@ android {
         // The Python runtime is started from the app's native library folder, so the libraries
         // must be extracted on install (android:extractNativeLibs="true").
         jniLibs.useLegacyPackaging = true
+        // youtubedl-android ships Python's standard library as a zip named like a library: not
+        // something llvm-strip can (or should) touch.
+        jniLibs.keepDebugSymbols += "**/libpython.zip.so"
     }
 
     // Lists the app's languages (from the values-xx folders) so Android 13+ offers them under

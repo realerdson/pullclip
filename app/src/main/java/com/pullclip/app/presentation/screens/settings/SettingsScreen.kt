@@ -24,6 +24,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,6 +56,7 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
         onBack = onBack,
         onUpdate = viewModel::onUpdate,
         onHighQualityChange = viewModel::onHighQualityChange,
+        onMp3Change = viewModel::onMp3Change,
         onCheckAppUpdate = viewModel::onCheckAppUpdate,
         onDownloadRelease = { context.openRelease(it) },
     )
@@ -64,6 +68,7 @@ fun SettingsContent(
     onBack: () -> Unit,
     onUpdate: () -> Unit,
     onHighQualityChange: (Boolean) -> Unit,
+    onMp3Change: (Boolean) -> Unit,
     onCheckAppUpdate: () -> Unit,
     onDownloadRelease: (AppRelease) -> Unit,
 ) {
@@ -86,6 +91,8 @@ fun SettingsContent(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             QualitySection(state.highQuality, onHighQualityChange)
+            HorizontalDivider()
+            AudioFormatSection(state.mp3, onMp3Change)
             HorizontalDivider()
             ExtractorSection(state, onUpdate)
             if (state.app.isEnabled) {
@@ -119,6 +126,28 @@ private fun QualitySection(highQuality: Boolean, onChange: (Boolean) -> Unit) {
         Spacer(Modifier.width(12.dp))
         Switch(checked = highQuality, onCheckedChange = null)
     }
+}
+
+@Composable
+private fun AudioFormatSection(mp3: Boolean, onChange: (Boolean) -> Unit) {
+    Text(stringResource(R.string.settings_audio_format_title), style = MaterialTheme.typography.titleMedium)
+    val formats = listOf(false to R.string.audio_format_m4a, true to R.string.audio_format_mp3)
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        formats.forEachIndexed { index, (value, label) ->
+            SegmentedButton(
+                selected = mp3 == value,
+                onClick = { onChange(value) },
+                shape = SegmentedButtonDefaults.itemShape(index, formats.size),
+            ) {
+                Text(stringResource(label))
+            }
+        }
+    }
+    Text(
+        stringResource(R.string.settings_audio_format_body),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Composable

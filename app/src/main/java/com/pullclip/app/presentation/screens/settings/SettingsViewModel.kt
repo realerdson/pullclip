@@ -31,6 +31,8 @@ data class SettingsUiState(
     val messageIsError: Boolean = false,
     /** Up to 1080p, joining picture and sound where a site keeps them apart. */
     val highQuality: Boolean = true,
+    /** Audio only saves MP3 (converted on the phone) rather than the site's own sound. */
+    val mp3: Boolean = false,
     val app: AppUpdateState = AppUpdateState(),
 ) {
     val canUpdate: Boolean get() = !isLoading && !isUpdating && version != null
@@ -59,6 +61,7 @@ class SettingsViewModel @Inject constructor(
     private val _state = MutableStateFlow(
         SettingsUiState(
             highQuality = preferences.options.value.highQuality,
+            mp3 = preferences.options.value.mp3,
             app = AppUpdateState(isEnabled = appUpdates.isEnabled, currentVersion = appUpdates.currentVersion),
         ),
     )
@@ -70,11 +73,13 @@ class SettingsViewModel @Inject constructor(
             _state.update { it.copy(isLoading = false, version = version) }
         }
         viewModelScope.launch {
-            preferences.options.collect { options -> _state.update { it.copy(highQuality = options.highQuality) } }
+            preferences.options.collect { options -> _state.update { it.copy(highQuality = options.highQuality, mp3 = options.mp3) } }
         }
     }
 
     fun onHighQualityChange(value: Boolean) = preferences.setHighQuality(value)
+
+    fun onMp3Change(value: Boolean) = preferences.setMp3(value)
 
     fun onUpdate() {
         if (!_state.value.canUpdate) return

@@ -143,6 +143,8 @@
     <string name="settings_quality_title">Ubora wa video</string>
     <string name="settings_high_quality">Ubora wa juu (hadi 1080p)</string>
     <string name="settings_high_quality_body">YouTube na tovuti nyingine chache huweka picha na sauti kando. PullClip huziunganisha kwenye simu, jambo linalochukua muda kidogo zaidi. Ikizimwa: faili moja iliyo tayari, ndogo zaidi lakini mara nyingi ni 360p tu kwenye YouTube.</string>
+    <string name="settings_audio_format_title">Muundo wa sauti</string>
+    <string name="settings_audio_format_body">Kwa Sauti pekee. M4A huhifadhi sauti ya tovuti kama ilivyo. MP3 hucheza kwenye kifaa chochote, lakini simu huibadilisha baada ya kupakua, jambo linalochukua muda kidogo zaidi.</string>
     <string name="settings_app_title">Masasisho ya programu</string>
     <string name="settings_app_body">PullClip haitoki kwenye duka la programu, kwa hiyo hutafuta matoleo mapya yenyewe mara moja kwa wiki na kukujulisha. Kuyasakinisha ni uamuzi wako.</string>
     <string name="settings_app_version">PullClip %1$s</string>

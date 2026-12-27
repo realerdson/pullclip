@@ -27,7 +27,10 @@ class MediaJoiner @Inject constructor() {
 
     /** Whether [file], the only part, must be rewritten to be saved as asked. */
     fun needsJoining(file: File, audioOnly: Boolean): Boolean =
-        if (audioOnly) hasVideo(file) else isTransportStream(file)
+        if (audioOnly) hasTrack(file, "video/") else isTransportStream(file)
+
+    /** Whether [file] holds a sound track. */
+    fun hasSound(file: File): Boolean = hasTrack(file, "audio/")
 
     /**
      * Copies the first picture track (unless [audioOnly]) and the first sound track found in
@@ -127,12 +130,12 @@ class MediaJoiner @Inject constructor() {
         }
     }
 
-    private fun hasVideo(file: File): Boolean {
+    private fun hasTrack(file: File, mimePrefix: String): Boolean {
         val extractor = MediaExtractor()
         return try {
             extractor.setDataSource(file.absolutePath)
             (0 until extractor.trackCount).any {
-                extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true
+                extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith(mimePrefix) == true
             }
         } catch (e: IOException) {
             false

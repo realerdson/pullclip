@@ -39,6 +39,7 @@ class StartDownloadUseCaseTest {
         override val options = MutableStateFlow(initial)
         override fun setAudioOnly(value: Boolean) { options.value = options.value.copy(audioOnly = value) }
         override fun setHighQuality(value: Boolean) { options.value = options.value.copy(highQuality = value) }
+        override fun setMp3(value: Boolean) { options.value = options.value.copy(mp3 = value) }
     }
     private val preferences = FakePreferences()
 

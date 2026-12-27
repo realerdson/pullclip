@@ -34,12 +34,13 @@ data class DownloadEntity(
     /** The choices it was found with ([DownloadOptions]); finding it again uses the same. */
     val audioOnly: Boolean = false,
     val highQuality: Boolean = false,
+    val mp3: Boolean = false,
     /** Set when yt-dlp downloads it itself: item number (from 1) of [originUrl]. See [ResolvedMedia.extractorItem]. */
     val extractorItem: Int? = null,
 )
 
 /** The choices this download was found with. */
-val DownloadEntity.options: DownloadOptions get() = DownloadOptions(audioOnly = audioOnly, highQuality = highQuality)
+val DownloadEntity.options: DownloadOptions get() = DownloadOptions(audioOnly = audioOnly, highQuality = highQuality, mp3 = mp3)
 
 fun DownloadEntity.toDomain() = Download(
     id = id,
@@ -75,5 +76,6 @@ fun ResolvedMedia.toEntity(now: Long) = DownloadEntity(
     originIndex = originIndex,
     audioOnly = options.audioOnly,
     highQuality = options.highQuality,
+    mp3 = options.mp3,
     extractorItem = extractorItem,
 )

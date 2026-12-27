@@ -52,7 +52,7 @@ object YtDlpOutput {
         val entries = (root["entries"] as? JsonArray)?.mapNotNull { it as? JsonObject } ?: listOf(root)
         val site = Platform.of(link)?.displayName ?: LinkParser.host(link)
         val usable = entries.mapNotNull { entry ->
-            val file = if (options.audioOnly) soundOf(entry, link) else fileOf(entry, allowImages, link)
+            val file = if (options.audioOnly) soundOf(entry, link, options.mp3) else fileOf(entry, allowImages, link)
             file?.let { entry to it }
         }
         if (usable.isEmpty()) throw DownloadError.ExtractFailed(ExtractFailure.NO_FILE, "nothing to save among ${entries.size}")
@@ -116,7 +116,8 @@ object YtDlpOutput {
      * the sound out of whatever the site has and saves it as M4A. Null for a picture, a silent
      * video or a live stream.
      */
-    private fun soundOf(entry: JsonObject, link: String): File? {
+    /** With [mp3], a sound that isn't one goes to yt-dlp, and is converted after. */
+    private fun soundOf(entry: JsonObject, link: String, mp3: Boolean): File? {
         if (entry.isLive()) return null
         val parts = entry.requestedFormats()
         val hasSound = if (parts.isNotEmpty()) parts.any { it.string("acodec") != "none" } else entry.string("acodec") != "none"
@@ -124,9 +125,11 @@ object YtDlpOutput {
         if (!hasSound || !hasFormat) return null
         if (parts.isEmpty() && entry.isPlainHttpFile() && entry.string("vcodec") == "none") {
             val ext = entry.string("ext")?.lowercase()?.takeIf { it.isNotBlank() } ?: "m4a"
-            return File(entry.string("url")!!, ext, MediaKind.AUDIO, entry.long("filesize") ?: -1)
+            if (!mp3 || ext == "mp3" || entry.string("acodec") == "mp3") {
+                return File(entry.string("url")!!, ext, MediaKind.AUDIO, entry.long("filesize") ?: -1)
+            }
         }
-        return File(link, "m4a", MediaKind.AUDIO, -1, entry.item())
+        return File(link, if (mp3) "mp3" else "m4a", MediaKind.AUDIO, -1, entry.item())
     }
 
     /** The formats yt-dlp would join (picture, then sound); empty for a single file. */

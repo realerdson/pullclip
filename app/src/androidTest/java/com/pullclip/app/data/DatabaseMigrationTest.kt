@@ -111,6 +111,32 @@ class DatabaseMigrationTest {
         db.close()
     }
 
+    @Test
+    fun migrate4To5_keepsAudioDownloadsAsTheSitesOwnFormat() {
+        helper.createDatabase(DB_NAME, 4).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO downloads (id, sourceUrl, title, fileName, mimeType, kind, totalBytes, downloadedBytes, status,
+                    contentUri, durationMs, errorMessage, createdAt, resumeValidator, originUrl, originIndex,
+                    audioOnly, highQuality, extractorItem)
+                VALUES (6, 'https://youtu.be/y', 'Song', 'Song.m4a', 'audio/mp4', 'AUDIO', -1, 0, 'PAUSED',
+                    NULL, NULL, NULL, 1700000000000, NULL, 'https://youtu.be/y', 0, 1, 1, 1)
+                """.trimIndent(),
+            )
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 5, true, PullClipDatabase.MIGRATION_4_5)
+
+        db.query("SELECT title, audioOnly, extractorItem, mp3 FROM downloads").use { c ->
+            c.moveToFirst()
+            assertEquals("Song", c.getString(0))
+            assertEquals(1, c.getInt(1))
+            assertEquals(1, c.getInt(2))
+            assertEquals(0, c.getInt(3))
+        }
+        db.close()
+    }
+
     /** Opens an old database the way the app does, so a missing migration fails here, not for users. */
     @Test
     fun appOpensVersion1DatabaseWithItsMigrations() = runTest {

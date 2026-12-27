@@ -6,7 +6,7 @@ Kotlin · Jetpack Compose (Material 3, DM Sans) · MVVM + Clean Architecture · 
 
 ## Build
 
-Requires JDK 17+ (Android Studio's bundled JBR works) and the Android SDK with platform 37.
+Requires JDK 17+ (Android Studio's bundled JBR works) and the Android SDK with platform 37, NDK 30.0.16248370 and CMake 4.1.2 (for the MP3 encoder; Android Studio's SDK Manager installs both).
 
 ```sh
 ./gradlew :app:assembleDebug        # app/build/outputs/apk/debug/app-<abi>-debug.apk
@@ -45,7 +45,7 @@ app/src/main/java/com/pullclip/app/
 │   ├── api/          MediaApi (Retrofit), DirectLinkResolver, MediaHeaders (header parsing)
 │   ├── db/           Room entity, DAO, database
 │   ├── storage/      MediaStorage (MediaStore / Scoped Storage)
-│   ├── extract/      YtDlpExtractor, YtDlpOutput (JSON parsing), YtDlpProgress, MediaJoiner
+│   ├── extract/      YtDlpExtractor, YtDlpOutput (JSON parsing), YtDlpProgress, MediaJoiner, Mp3Converter + LameEncoder (JNI)
 │   ├── worker/       DownloadWorker (foreground CoroutineWorker, resumes with Range), ProgressThrottle, notifications,
 │   │                 UpdateExtractorWorker (yt-dlp), AppUpdateWorker (PullClip), KeepPartialFilesWorker
 │   ├── update/       GitHubReleases, GitHubAppUpdates
@@ -90,6 +90,7 @@ yt-dlp first *finds* the file (`--dump-single-json`, parsed by `data/extract/YtD
 - **Anything else** (YouTube above 360p, where picture and sound are separate; streams; sound to take out of a video): yt-dlp downloads it itself (`YtDlpExtractor.download`, an item saved as `extractorItem` in Room) into `noBackupFilesDir/extractor-downloads/<id>/`. Pause stops yt-dlp and keeps its `.part` files, so Resume continues them. When it's done, `MediaJoiner` puts the parts together and the result is copied into MediaStore; the folder is deleted, also on cancel or delete. Progress is read from yt-dlp's output (`YtDlpProgress`, which adds the parts up).
 - **Joining without ffmpeg:** `MediaJoiner` uses Android's own `MediaExtractor`/`MediaMuxer`. It copies tracks without re-encoding: an H.264 picture and an AAC sound into MP4, the AAC sound of a video into M4A, an MPEG-TS stream into MP4. So the high-quality choice asks yt-dlp for H.264 + AAC (`bv[vcodec^=avc]+ba[acodec^=mp4a]`, sorted to 1080p). PullClip doesn't bundle youtubedl-android's ffmpeg: it can't start on phones with 16 KB memory pages (Android 15+ devices, the Android 17 emulator), and it would add about 35 MB per APK.
 - **Audio only:** a ready-made sound file when the site has one (YouTube's M4A, TikTok's MP3), downloaded by PullClip itself; otherwise the sound is taken out of the video. A link downloaded as video and as audio is not a duplicate.
+- **MP3 (Settings → Audio format):** a sound that isn't MP3 already goes to yt-dlp (so it stays resumable), then `Mp3Converter` decodes it with Android's `MediaCodec` and encodes it with LAME at 192 kbit/s CBR: a few seconds per minute of sound. LAME 3.100 (encoder only) is built from source in `app/src/main/cpp` with the NDK and CMake set in `app/build.gradle.kts` (16 KB page aligned, about 0.2 MB per processor type). LAME is LGPL-2.0 (`app/src/main/cpp/lame/COPYING`).
 - **Live streams** aren't saved.
 - **Photo posts:** Instagram photos come from yt-dlp itself: with `--ignore-no-formats-error` it lists a post's pictures as thumbnails, and `YtDlpOutput` takes the largest when an item has no video at all. yt-dlp doesn't know TikTok photo posts, so PullClip ships a yt-dlp plugin (`assets/ytdlp-plugins/…/pullclip_tiktok.py`, loaded with `--plugin-dirs`). It reuses yt-dlp's TikTok page loading and returns each photo as a format with id `photo`, which the format selector accepts last.
 - **Site headers:** each file comes with the headers its site requires (user agent, referer, cookies). They are kept in memory only. The worker finds the file again from the saved page link (`originUrl`, `originIndex`) after a restart or on a retry, since such links also expire. A resume on the new link is guarded by If-Range.
@@ -97,7 +98,7 @@ yt-dlp first *finds* the file (`--dump-single-json`, parsed by `data/extract/YtD
 - **First start:** yt-dlp is unpacked (a few seconds) in the background when the app starts.
 - **APK size:** Python ships as native libraries, so the build makes one APK per processor type (`splits.abi`): about 24 MB each. Phones use `arm64-v8a`, the emulator `x86_64`.
 - **Speed:** finding a YouTube video takes yt-dlp a while on a phone (up to a minute or two, longer the first time), because it must solve YouTube's JavaScript challenge with the bundled QuickJS.
-- **Licence:** youtubedl-android is GPL-3.0. Sharing builds of PullClip means sharing its source under the GPL.
+- **Licence:** youtubedl-android is GPL-3.0 (LAME is LGPL-2.0, compatible with it). Sharing builds of PullClip means sharing its source under the GPL.
 - **Privacy:** links are read on the phone and sent only to the site they belong to. yt-dlp errors are logged by category only, never with the link.
 
 ## App updates
@@ -126,7 +127,7 @@ Code outside Compose never builds display text:
 
 ```sh
 ./gradlew :app:testDebugUnitTest          # JVM: link parsing, headers, range logic, start rules, yt-dlp output and progress parsing, version comparison, GitHub releases
-./gradlew :app:connectedDebugAndroidTest  # emulator/device: DownloadWorker (both engines) vs a local server, MediaJoiner, MediaStore expiry, Room migrations, Home/Downloads/Settings screens
+./gradlew :app:connectedDebugAndroidTest  # emulator/device: DownloadWorker (both engines) vs a local server, MediaJoiner, Mp3Converter, MediaStore expiry, Room migrations, Home/Downloads/Settings screens
 ```
 
 When you change the database: bump `version` in `PullClipDatabase`, add a `Migration` to `ALL_MIGRATIONS`, build once so Room exports the new schema to `app/schemas/` (keep every version there), and add a case to `DatabaseMigrationTest`. It upgrades real databases built from the old schemas and also opens them the way the app does, so a missing migration fails the test rather than wiping users' download history.

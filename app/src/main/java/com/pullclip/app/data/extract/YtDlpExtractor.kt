@@ -36,6 +36,7 @@ import javax.inject.Singleton
 class YtDlpExtractor @Inject constructor(
     @ApplicationContext private val context: Context,
     private val joiner: MediaJoiner,
+    private val mp3: Mp3Converter,
 ) : MediaExtractor {
 
     private val ytDlp get() = YoutubeDL.getInstance()
@@ -93,6 +94,7 @@ class YtDlpExtractor @Inject constructor(
                 ?.sortedBy { it.name }
                 .orEmpty()
             if (parts.isEmpty()) throw DownloadError.ExtractFailed(ExtractFailure.OTHER, "yt-dlp left no file")
+            if (options.audioOnly && options.mp3) return@withContext toMp3(parts, folder)
             val single = parts.singleOrNull()
             if (single != null && !joiner.needsJoining(single, options.audioOnly)) {
                 single
@@ -104,8 +106,17 @@ class YtDlpExtractor @Inject constructor(
         }
     }
 
+    /** The sound of what yt-dlp left, as MP3; the parts are deleted once it is written. */
+    private suspend fun toMp3(parts: List<File>, folder: File): File {
+        parts.singleOrNull()?.takeIf { it.extension.equals("mp3", ignoreCase = true) }?.let { return it }
+        val source = parts.firstOrNull { joiner.hasSound(it) }
+            ?: throw DownloadError.ExtractFailed(ExtractFailure.NO_FILE, "no sound to convert")
+        return mp3.convert(source, File(folder, "$JOINED_NAME.mp3")).also { parts.forEach(File::delete) }
+    }
+
     private fun YoutubeDLRequest.addFormat(options: DownloadOptions) {
         when {
+            options.audioOnly && options.mp3 -> addOption("-f", FORMAT_MP3)
             options.audioOnly -> addOption("-f", FORMAT_AUDIO)
             options.highQuality -> {
                 addOption("-f", FORMAT_HIGH)
@@ -241,5 +252,8 @@ class YtDlpExtractor @Inject constructor(
          * else the video, whose sound [MediaJoiner] takes out.
          */
         const val FORMAT_AUDIO = "ba[ext=m4a][protocol^=http][protocol!*=dash]/ba[acodec^=mp4a]/ba[protocol^=http][protocol!*=dash]/ba/b"
+
+        /** MP3: one the site has (TikTok), fetched by PullClip itself; else as [FORMAT_AUDIO], then converted. */
+        const val FORMAT_MP3 = "ba[acodec=mp3][protocol^=http][protocol!*=dash]/$FORMAT_AUDIO"
     }
 }

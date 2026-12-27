@@ -156,6 +156,10 @@
     <string name="settings_quality_title">Video quality</string>
     <string name="settings_high_quality">High quality (up to 1080p)</string>
     <string name="settings_high_quality_body">YouTube and some other sites keep picture and sound apart. PullClip joins them on the phone, which takes a little longer. Off: one ready-made file, smaller but often only 360p on YouTube.</string>
+    <string name="settings_audio_format_title">Audio format</string>
+    <string name="settings_audio_format_body">For Audio only. M4A keeps the site\'s sound as it is. MP3 plays on every device, but the phone converts it after downloading, which takes a little longer.</string>
+    <string name="audio_format_m4a" translatable="false">M4A</string>
+    <string name="audio_format_mp3" translatable="false">MP3</string>
     <string name="settings_app_title">App updates</string>
     <string name="settings_app_body">PullClip doesn\'t come from an app store, so it checks for new versions itself once a week and lets you know. Installing one is up to you.</string>
     <string name="settings_app_version">PullClip %1$s</string>

@@ -8,4 +8,5 @@ interface DownloadPreferences {
     val options: StateFlow<DownloadOptions>
     fun setAudioOnly(value: Boolean)
     fun setHighQuality(value: Boolean)
+    fun setMp3(value: Boolean)
 }

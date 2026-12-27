@@ -110,6 +110,40 @@ class YtDlpOutputTest {
         assertTrue(file.options.audioOnly)
     }
 
+    @Test fun mp3LeavesAnM4aToYtDlpToConvert() {
+        val output = """{"id": "y", "title": "Song", "format_id": "140", "ext": "m4a", "vcodec": "none", "acodec": "mp4a.40.2",
+            "url": "https://rr1.googlevideo.com/a", "protocol": "https", "filesize": 3000000}"""
+
+        val file = YtDlpOutput.parse(output, "https://youtu.be/y", now, options = DownloadOptions(audioOnly = true, mp3 = true)).single()
+
+        assertEquals(1, file.extractorItem)
+        assertEquals("https://youtu.be/y", file.url)
+        assertEquals("Song.mp3", file.fileName)
+        assertEquals("audio/mpeg", file.mimeType)
+        assertTrue(file.options.mp3)
+    }
+
+    @Test fun mp3FetchesAnMp3TheSiteHasItself() {
+        val output = """{"id": "7", "title": "Sound", "format_id": "audio", "ext": "mp3", "vcodec": "none", "acodec": "mp3",
+            "url": "https://sf16.tiktokcdn.com/m.mp3", "protocol": "https"}"""
+
+        val file = YtDlpOutput.parse(output, tiktok, now, options = DownloadOptions(audioOnly = true, mp3 = true)).single()
+
+        assertNull(file.extractorItem)
+        assertEquals("https://sf16.tiktokcdn.com/m.mp3", file.url)
+        assertEquals("Sound.mp3", file.fileName)
+    }
+
+    @Test fun mp3TakesTheSoundOutOfAVideoToo() {
+        val output = """{"id": "7", "title": "Dance", "ext": "mp4", "vcodec": "h264", "acodec": "aac",
+            "url": "https://v16.tiktokcdn.com/v.mp4", "protocol": "https", "filesize": 9000000}"""
+
+        val file = YtDlpOutput.parse(output, tiktok, now, options = DownloadOptions(audioOnly = true, mp3 = true)).single()
+
+        assertEquals(1, file.extractorItem)
+        assertEquals("Dance.mp3", file.fileName)
+    }
+
     @Test fun audioOnlyTakesTheSoundOutOfAVideo() {
         // TikTok has no sound-only format: yt-dlp downloads the video and keeps the sound as M4A.
         val output = """{"id": "7", "title": "Dance", "ext": "mp4", "vcodec": "h264", "acodec": "aac",

@@ -1,6 +1,8 @@
 package com.pullclip.app.presentation
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasScrollAction
@@ -21,7 +23,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Settings, driven by its state: quality, yt-dlp, and app updates when they are set up. */
+/** Settings, driven by its state: quality, audio format, yt-dlp, and app updates when they are set up. */
 @RunWith(AndroidJUnit4::class)
 class SettingsContentTest {
     @get:Rule val compose = createComposeRule()
@@ -35,6 +37,7 @@ class SettingsContentTest {
                 onBack = { calls += "back" },
                 onUpdate = { calls += "update" },
                 onHighQualityChange = { calls += "quality $it" },
+                onMp3Change = { calls += "mp3 $it" },
                 onCheckAppUpdate = { calls += "check" },
                 onDownloadRelease = { calls += "get ${it.version}" },
             )
@@ -45,6 +48,13 @@ class SettingsContentTest {
         show(SettingsUiState(isLoading = false, version = "2026.12.12", highQuality = true))
         compose.onNodeWithText("High quality (up to 1080p)").assertIsOn().performClick()
         assertEquals(listOf("quality false"), calls)
+    }
+
+    @Test fun audioFormatChoiceReportsTheChange() {
+        show(SettingsUiState(isLoading = false, version = "2026.12.12", mp3 = false))
+        compose.onNodeWithText("M4A").assertIsSelected()
+        compose.onNodeWithText("MP3").assertIsNotSelected().performClick()
+        assertEquals(listOf("mp3 true"), calls)
     }
 
     @Test fun showsTheYtDlpVersionAndUpdates() {
