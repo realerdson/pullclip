@@ -223,7 +223,8 @@ class YtDlpExtractor @Inject constructor(
 
     companion object {
         private const val TAG = "YtDlpExtractor"
-        private const val MAX_FILES = 30
+        /** Files kept from one link: the most a TikTok photo post holds (Instagram carousels hold 20). */
+        private const val MAX_FILES = 35
         private const val MAX_REMEMBERED = 200
         private const val PLUGIN_ROOT = "ytdlp-plugins"
         private const val PLUGIN_FILE = "pullclip/yt_dlp_plugins/extractor/pullclip_tiktok.py"
