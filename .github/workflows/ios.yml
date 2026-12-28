@@ -7,9 +7,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: ios-${{ github.ref }}
-  cancel-in-progress: true
 defaults:
   run:
     working-directory: ios
@@ -28,9 +25,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Different kinds of Mac: GitHub often runs short of one of them.
+          # Intel Macs are slower, but GitHub often has no Apple-silicon ones free.
           - { tests: PullClipTests, mac: macos-26-intel }
-          - { tests: PullClipUITests, mac: macos-15 }
+          - { tests: PullClipUITests, mac: macos-15-intel }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 50
     steps:
