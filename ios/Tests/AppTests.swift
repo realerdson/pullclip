@@ -111,7 +111,7 @@ final class AppTests: XCTestCase {
         var tracks: [Track] = []
         for number in 1...2 {
             let file = folder.appendingPathComponent("song\(number).m4a")
-            try TestMedia.sound(file, seconds: 3)
+            try TestMedia.sound(file, seconds: 10)
             let path = try AppFolders.publish(file, name: "Test song \(number).m4a", kind: .audio)
             tracks.append(Track(id: Track.id(filePath: path), title: "Test song \(number)"))
         }
@@ -122,19 +122,29 @@ final class AppTests: XCTestCase {
         let player = model.player
         player.play(tracks)
         XCTAssertTrue(player.isPlaying)
-        XCTAssertEqual(player.duration, 3, accuracy: 0.2)
+        XCTAssertEqual(player.duration, 10, accuracy: 0.2)
         try await wait("moving", seconds: 10) { player.position > 0.5 }
         player.togglePlayPause()
         let paused = player.position
         XCTAssertGreaterThan(paused, 0.4)
         try await Task.sleep(nanoseconds: 500_000_000)
         XCTAssertEqual(player.position, paused, accuracy: 0.1)
-        player.seek(to: 2)
-        XCTAssertEqual(player.position, 2, accuracy: 0.05)
+        // Paused at its very end, the next song waits for Play.
+        player.seek(to: player.duration)
+        try await Task.sleep(nanoseconds: 500_000_000)
+        XCTAssertFalse(player.isPlaying)
+        XCTAssertEqual(player.current, tracks[0])
+        player.togglePlayPause()
+        XCTAssertEqual(player.current, tracks[1])
+        XCTAssertTrue(player.isPlaying)
+        player.previous()
+        player.togglePlayPause()
+        player.seek(to: 8)
+        XCTAssertEqual(player.position, 8, accuracy: 0.05)
         player.togglePlayPause()
         // It goes on to the next song by itself, and stops after it.
-        try await wait("next song", seconds: 10) { player.current == tracks[1] }
-        try await wait("the end", seconds: 10) { !player.isPlaying }
+        try await wait("next song", seconds: 20) { player.current == tracks[1] }
+        try await wait("the end", seconds: 40) { !player.isPlaying }
         XCTAssertEqual(player.current, tracks[1])
     }
 

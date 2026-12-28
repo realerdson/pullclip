@@ -23,6 +23,7 @@ final class MusicPlayer: ObservableObject {
     /// Goes up with every start or stop: the end of an earlier one must not skip a song.
     private var run = 0
     private var pausedByInterruption = false
+    private var endedWhilePaused = false
     private var connected = false
     private var format: AVAudioFormat?
     private var observers: [NSObjectProtocol] = []
@@ -181,6 +182,7 @@ final class MusicPlayer: ObservableObject {
     private func schedule() {
         guard let file else { return }
         run += 1
+        endedWhilePaused = false
         let current = run
         node.stop()
         let left = file.length - startFrame
@@ -194,6 +196,8 @@ final class MusicPlayer: ObservableObject {
     }
 
     private func ended() {
+        // Paused in its last moment: the next song waits for Play.
+        guard isPlaying else { return endedWhilePaused = true }
         if queue.advance(automatic: true) { return load(andPlay: true) }
         // The queue is over: ready to play its last song again.
         isPlaying = false
@@ -205,6 +209,12 @@ final class MusicPlayer: ObservableObject {
 
     private func resume() {
         guard file != nil else { return load(andPlay: true) }
+        if endedWhilePaused {
+            if queue.advance(automatic: true) { return load(andPlay: true) }
+            startFrame = 0
+            pausedFrame = 0
+            schedule()
+        }
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playback, mode: .default)
