@@ -95,8 +95,9 @@ enum TestMedia {
         buffer.frameLength = frames
         for channel in 0..<2 {
             for frame in 0..<Int(frames) {
-                let t = Double(frame) / 44100
-                buffer.floatChannelData![channel][frame] = Float([220.0, 277.2, 329.6].reduce(0) { $0 + sin(2 * .pi * $1 * t) } * 0.1)
+                let turn: Double = 2 * Double.pi * Double(frame) / 44100
+                let low: Double = sin(turn * 220), middle: Double = sin(turn * 277.2), high: Double = sin(turn * 329.6)
+                buffer.floatChannelData![channel][frame] = Float((low + middle + high) * 0.1)
             }
         }
         try output.write(from: buffer)
@@ -152,7 +153,8 @@ enum TestMedia {
         context.fillEllipse(in: CGRect(x: size.width * (0.1 + 0.6 * time), y: size.height * 0.4, width: size.width / 5, height: size.width / 5))
         for hill in 0..<3 {
             fill(0.35 + time * 0.3, 0.6 - 0.15 * Double(hill))
-            context.fillEllipse(in: CGRect(x: size.width * (Double(hill) * 0.4 - 0.3), y: -size.height * 0.3, width: size.width * 0.8, height: size.height * 0.6))
+            let left: Double = size.width * (Double(hill) * 0.4 - 0.3)
+            context.fillEllipse(in: CGRect(x: left, y: -size.height * 0.3, width: size.width * 0.8, height: size.height * 0.6))
         }
     }
 }
