@@ -1,0 +1,3 @@
+/* Made by scripts/make_strings.py: edit the Android texts or that script, not this file. */
+"NSAppleMusicUsageDescription" = "PullClip peut aussi lire les morceaux synchronisés dans l’app Musique.";
+"NSPhotoLibraryAddUsageDescription" = "PullClip ajoute à votre photothèque les vidéos et photos que vous téléchargez.";

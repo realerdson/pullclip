@@ -1,0 +1,130 @@
+# XcodeGen makes PullClip.xcodeproj from this (scripts/prepare.sh), so no Mac is needed to edit it.
+name: PullClip
+options:
+  bundleIdPrefix: com.pullclip
+  deploymentTarget: { iOS: "16.0" }
+  developmentLanguage: en
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.2"
+    CURRENT_PROJECT_VERSION: "3"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    ENABLE_BITCODE: NO
+packages:
+  PullClipCore: { path: Core }
+targets:
+  PullClip:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: vendor/PythonApp
+        type: folder
+        buildPhase: resources
+      - path: ../app/src/main/res/font/dm_sans.ttf
+        buildPhase: resources
+    dependencies:
+      - package: PullClipCore
+      - target: Lame
+      - target: ShareExtension
+      - framework: vendor/Python.xcframework
+        embed: true
+    postBuildScripts:
+      - name: Install Python
+        script: exec bash "$PROJECT_DIR/scripts/install_python.sh"
+        basedOnDependencyAnalysis: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pullclip.app
+        SWIFT_OBJC_BRIDGING_HEADER: App/Native/PullClip-Bridging-Header.h
+        HEADER_SEARCH_PATHS: ["$(inherited)", "$(PROJECT_DIR)/../app/src/main/cpp/lame/include"]
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CLANG_ENABLE_OBJC_ARC: YES
+        LD_RUNPATH_SEARCH_PATHS: ["$(inherited)", "@executable_path/Frameworks"]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: PullClip
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, fr, es, pt, sw]
+        CFBundleURLTypes:
+          - CFBundleURLName: com.pullclip.app
+            CFBundleURLSchemes: [pullclip]
+        UILaunchScreen: {}
+        UIAppFonts: [dm_sans.ttf]
+        UIBackgroundModes: [audio]
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        # Media servers without https exist, and a link is the user's own choice.
+        NSAppTransportSecurity: { NSAllowsArbitraryLoads: true }
+        NSPhotoLibraryAddUsageDescription: PullClip adds the videos and photos you download to your library.
+        NSAppleMusicUsageDescription: PullClip can also play the songs synced to your Music app.
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+  ShareExtension:
+    type: app-extension
+    platform: iOS
+    sources: [ShareExtension]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pullclip.app.share
+    info:
+      path: ShareExtension/Info.plist
+      properties:
+        CFBundleDisplayName: PullClip
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsText: true
+  # LAME 3.100 (LGPL-2.0, lame/COPYING), the encoder only: the Android app's copy.
+  Lame:
+    type: library.static
+    platform: iOS
+    sources:
+      - path: ../app/src/main/cpp/lame/libmp3lame
+        includes: ["*.c"]
+    settings:
+      base:
+        HEADER_SEARCH_PATHS: ["$(PROJECT_DIR)/../app/src/main/cpp/lame/include", "$(PROJECT_DIR)/../app/src/main/cpp/lame/libmp3lame"]
+        GCC_PREPROCESSOR_DEFINITIONS: [STDC_HEADERS, HAVE_STDINT_H, HAVE_LIMITS_H, HAVE_ERRNO_H, "ieee754_float32_t=float"]
+        GCC_WARN_INHIBIT_ALL_WARNINGS: YES
+        GCC_OPTIMIZATION_LEVEL: 2
+        SKIP_INSTALL: YES
+  PullClipTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests, TestSupport]
+    dependencies:
+      - target: PullClip
+      - package: PullClipCore
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.pullclip.app.tests
+  PullClipUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests, TestSupport]
+    dependencies:
+      - target: PullClip
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.pullclip.app.uitests
+schemes:
+  PullClip:
+    build:
+      targets: { PullClip: all, PullClipTests: [test], PullClipUITests: [test] }
+    test:
+      targets: [PullClipTests, PullClipUITests]
+
