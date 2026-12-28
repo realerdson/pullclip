@@ -23,10 +23,17 @@ jobs:
       - run: swift test --package-path Core
 
   test:
+    # Side by side: the tests inside the app, and the walk through its screens.
+    strategy:
+      fail-fast: false
+      matrix:
+        tests: [PullClipTests, PullClipUITests]
     runs-on: macos-26
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: ios/vendor/downloads, key: "vendor-${{ hashFiles('ios/scripts/prepare.sh') }}" }
       - run: brew install --quiet xcodegen && scripts/prepare.sh
       - name: Build
         run: |
@@ -36,28 +43,31 @@ jobs:
       - name: Test
         run: |
           set -o pipefail
+          status=0
           mkdir -p "$RUNNER_TEMP/shots"
           DEVICE=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone 1[67][^(]*\([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}')
           xcrun simctl bootstatus "$DEVICE" -b
           TEST_RUNNER_SCREENSHOTS="$RUNNER_TEMP/shots" xcodebuild test-without-building -project PullClip.xcodeproj -scheme PullClip \
-            -destination "id=$DEVICE" -derivedDataPath build -resultBundlePath build/result.xcresult > test.log 2>&1; status=$?
-          scripts/ci_report.sh "Tests" test.log
+            -destination "id=$DEVICE" -only-testing:${{ matrix.tests }} -derivedDataPath build -resultBundlePath build/result.xcresult > test.log 2>&1 || status=$?
+          scripts/ci_report.sh "${{ matrix.tests }}" test.log
           exit $status
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && matrix.tests == 'PullClipUITests'
         with:
           name: screenshots
           path: ${{ runner.temp }}/shots
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: failure()
-        with: { name: test-logs, path: "ios/*.log", if-no-files-found: ignore }
+        with: { name: "logs-${{ matrix.tests }}", path: "ios/*.log", if-no-files-found: ignore }
 
   ipa:
     runs-on: macos-26
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: ios/vendor/downloads, key: "vendor-${{ hashFiles('ios/scripts/prepare.sh') }}" }
       - run: brew install --quiet xcodegen && scripts/prepare.sh
       - name: Build for iPhone, unsigned
         run: |
