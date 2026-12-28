@@ -37,7 +37,21 @@ final class ScreensTests: XCTestCase {
     }
 
     private func see(_ element: XCUIElement, _ what: String, _ seconds: Double = 30, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: seconds), "Not there: \(what)", line: line)
+        if element.waitForExistence(timeout: seconds) { return }
+        XCTFail("Not there: \(what). \(onScreen())", line: line)
+    }
+
+    /// For the report: whether the app still runs (4), and what it shows.
+    private func onScreen() -> String {
+        let state = app.state.rawValue
+        guard app.state == .runningForeground else { return "App state \(state)" }
+        let texts = app.staticTexts.allElementsBoundByIndex.prefix(40).map(\.label)
+        return "App state \(state), alerts \(springboard.alerts.count), texts \(texts), buttons \(app.buttons.allElementsBoundByIndex.prefix(40).map(\.label))"
+    }
+
+    private func becomes(_ element: XCUIElement, _ label: String, line: UInt = #line) {
+        let changed = expectation(for: NSPredicate(format: "label == %@", label), evaluatedWith: element)
+        XCTAssertEqual(XCTWaiter().wait(for: [changed], timeout: 20), .completed, "Not \(label) but \(element.label)", line: line)
     }
 
     private func gone(_ element: XCUIElement, _ what: String, line: UInt = #line) {
@@ -57,7 +71,7 @@ final class ScreensTests: XCTestCase {
 
     private func addSong() throws {
         let file = TestMedia.folder().appendingPathComponent("a.m4a")
-        try TestMedia.sound(file, seconds: 120)
+        try TestMedia.sound(file, seconds: 600)
         download(server.add("/Quiet%20chord.m4a", try Data(contentsOf: file), type: "audio/mp4"), title: "Quiet chord")
     }
 
@@ -74,11 +88,13 @@ final class ScreensTests: XCTestCase {
         tab("Downloads")
         see(app.staticTexts["Sunrise"].firstMatch, "the photo's card")
         shot("03-downloads")
-        app.staticTexts["Morning in the hills"].firstMatch.tap()
-        see(app.buttons["close"], "the player")
-        shot("04-player")
-        app.buttons["close"].tap()
-        gone(app.buttons["close"], "the player")
+        for _ in 1...3 {
+            app.staticTexts["Morning in the hills"].firstMatch.tap()
+            see(app.buttons["close"], "the player")
+            shot("04-player")
+            app.buttons["close"].tap()
+            gone(app.buttons["close"], "the player")
+        }
         tab("Gallery")
         see(app.buttons["Sunrise"].firstMatch, "the photo")
         shot("05-gallery")
@@ -107,9 +123,9 @@ final class ScreensTests: XCTestCase {
         app.buttons["Done"].firstMatch.tap()
         gone(app.buttons["Reset"], "the equalizer")
         app.buttons["playPause"].tap()
-        XCTAssertEqual(app.buttons["playPause"].label, "Play")
+        becomes(app.buttons["playPause"], "Play")
         app.buttons["playPause"].tap()
-        XCTAssertEqual(app.buttons["playPause"].label, "Pause")
+        becomes(app.buttons["playPause"], "Pause")
         app.buttons["close"].tap()
         see(app.buttons["miniPlayer"], "the mini player")
         gone(app.buttons["close"], "Now Playing")

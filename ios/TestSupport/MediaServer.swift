@@ -90,7 +90,8 @@ enum TestMedia {
     static func sound(_ file: URL, seconds: Double = 3) throws {
         let settings: [String: Any] = [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 44100, AVNumberOfChannelsKey: 2]
         let output = try AVAudioFile(forWriting: file, settings: settings)
-        let frames = AVAudioFrameCount(seconds * 44100)
+        // A second of it, again and again: working out every sample of a long one takes minutes.
+        let frames = AVAudioFrameCount(44100)
         let buffer = AVAudioPCMBuffer(pcmFormat: output.processingFormat, frameCapacity: frames)!
         buffer.frameLength = frames
         for channel in 0..<2 {
@@ -100,7 +101,7 @@ enum TestMedia {
                 buffer.floatChannelData![channel][frame] = Float((low + middle + high) * 0.1)
             }
         }
-        try output.write(from: buffer)
+        for _ in 0..<Int(seconds) { try output.write(from: buffer) }
     }
 
     /// A moving picture without sound.
