@@ -28,6 +28,7 @@ jobs:
           # Intel Macs are slower, but GitHub often has no Apple-silicon ones free.
           - { tests: PullClipTests, mac: macos-26-intel }
           - { tests: PullClipUITests, mac: macos-15-intel }
+          - { tests: PullClipUITests, mac: macos-26-intel }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 50
     steps:
@@ -53,16 +54,17 @@ jobs:
           TEST_RUNNER_SCREENSHOTS="$RUNNER_TEMP/shots" xcodebuild test-without-building -project PullClip.xcodeproj -scheme PullClip \
             -destination "id=$DEVICE" -only-testing:${{ matrix.tests }} -derivedDataPath build -resultBundlePath build/result.xcresult > test.log 2>&1 || status=$?
           scripts/ci_report.sh "${{ matrix.tests }}" test.log
+          xcrun simctl list devices booted
           exit $status
       - uses: actions/upload-artifact@v4
         if: always() && matrix.tests == 'PullClipUITests'
         with:
-          name: screenshots
+          name: "screenshots-${{ matrix.mac }}"
           path: ${{ runner.temp }}/shots
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: failure()
-        with: { name: "logs-${{ matrix.tests }}", path: "ios/*.log", if-no-files-found: ignore }
+        with: { name: "logs-${{ matrix.tests }}-${{ matrix.mac }}", path: "ios/*.log", if-no-files-found: ignore }
 
   ipa:
     runs-on: macos-15-intel

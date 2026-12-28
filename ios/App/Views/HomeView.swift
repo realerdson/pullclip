@@ -30,7 +30,7 @@ struct HomeView: View {
                 }
                 section(L("quick_actions"))
                 quickActions
-                HStack {
+                HStack(alignment: .firstTextBaseline) {
                     section(L("recent_downloads"))
                     if !store.downloads.isEmpty {
                         Button(L("see_all")) { model.tab = .downloads }.text(.label).lineLimit(1).fixedSize()

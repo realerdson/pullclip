@@ -218,25 +218,10 @@ struct VinylDisc: View {
 
     var body: some View {
         let turning = spinning && !reduceMotion
-        TimelineView(.animation(minimumInterval: 1 / 60, paused: !turning)) { time in
-            GeometryReader { box in
-                let size = min(box.size.width, box.size.height)
-                ZStack {
-                    Circle().fill(Color(uiColor: UIColor(rgb: 0x16101D)))
-                    ForEach(0..<7, id: \.self) { ring in
-                        Circle().strokeBorder(.white.opacity(0.06), lineWidth: max(size / 400, 0.5)).padding(size * (0.03 + 0.032 * Double(ring)))
-                    }
-                    // Light on the grooves; it turns with the record, so the turning shows.
-                    Circle().fill(AngularGradient(
-                        colors: [.white.opacity(0.14), .clear, .clear, .white.opacity(0.14), .clear, .clear, .white.opacity(0.14)], center: .center
-                    ))
-                    TrackArtwork(track: track, radius: size / 2).padding(size * 0.25)
-                    Circle().fill(Color.page).frame(width: size * 0.045, height: size * 0.045)
-                }
-                .frame(width: size, height: size)
-                .rotationEffect(.degrees(turning ? turned(to: time.date) : angle))
-                .position(x: box.size.width / 2, y: box.size.height / 2)
-            }
+        // Only the angle changes from frame to frame; the record itself is drawn once.
+        let face = DiscFace(track: track)
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: !turning)) { time in
+            face.rotationEffect(.degrees(turning ? turned(to: time.date) : angle))
         }
         .aspectRatio(1, contentMode: .fit)
         .accessibilityHidden(true)
@@ -247,6 +232,30 @@ struct VinylDisc: View {
 
     /// One turn in ten seconds.
     private func turned(to date: Date) -> Double { (angle + max(date.timeIntervalSince(since), 0) * 36).truncatingRemainder(dividingBy: 360) }
+}
+
+private struct DiscFace: View {
+    let track: Track?
+
+    var body: some View {
+        GeometryReader { box in
+            let size = min(box.size.width, box.size.height)
+            ZStack {
+                Circle().fill(Color(uiColor: UIColor(rgb: 0x16101D)))
+                ForEach(0..<7, id: \.self) { ring in
+                    Circle().strokeBorder(.white.opacity(0.06), lineWidth: max(size / 400, 0.5)).padding(size * (0.03 + 0.032 * Double(ring)))
+                }
+                // Light on the grooves; it turns with the record, so the turning shows.
+                Circle().fill(AngularGradient(
+                    colors: [.white.opacity(0.14), .clear, .clear, .white.opacity(0.14), .clear, .clear, .white.opacity(0.14)], center: .center
+                ))
+                TrackArtwork(track: track, radius: size / 2).padding(size * 0.25)
+                Circle().fill(Color.page).frame(width: size * 0.045, height: size * 0.045)
+            }
+            .frame(width: size, height: size)
+            .position(x: box.size.width / 2, y: box.size.height / 2)
+        }
+    }
 }
 
 private struct QueueView: View {
