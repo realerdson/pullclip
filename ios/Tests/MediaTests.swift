@@ -12,10 +12,10 @@ final class MediaTests: XCTestCase {
 
     func testJavaScript() {
         var error: NSString?
-        XCTAssertEqual(PCRunJavaScript("console.log([1, 2].map(x => x * 2).join('-'))", &error), "2-4")
+        XCTAssertEqual(PCRunJavaScript("console.log([1, 2].map(x => x * 2).join('-'))", &error), "2-4\n")
         XCTAssertNil(error)
         _ = PCRunJavaScript("nope()", &error)
-        XCTAssertNotNil(error)
+        XCTAssertTrue(error?.contains("nope") == true, "\(error ?? "no error")")
     }
 
     func testUnknownSiteIsReported() async throws {

@@ -446,8 +446,9 @@ final class DownloadEngine: NSObject {
     }
 
     private func finishIfComplete(_ id: Int64) {
+        guard work[id] == nil, store[id]?.isActive == true else { return }
         let folder = AppFolders.workFolder(id)
-        guard work[id] == nil, store[id]?.isActive == true, let data = try? Data(contentsOf: folder.appendingPathComponent("plan.json")),
+        guard let data = try? Data(contentsOf: folder.appendingPathComponent("plan.json")),
               let plan = try? JSONDecoder().decode(FetchPlan.self, from: data),
               plan.pieces.allSatisfy({ FileManager.default.fileExists(atPath: folder.appendingPathComponent($0.fileName).path) })
         else { return }

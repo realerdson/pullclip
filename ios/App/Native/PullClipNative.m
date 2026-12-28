@@ -8,21 +8,22 @@ void (^PCProgressHandler)(NSString *, int64_t, int64_t) = nil;
 #pragma mark - JavaScript
 
 NSString *PCRunJavaScript(NSString *code, NSString **error) {
+    // Outlives the pool: the caller reads it after the pool is emptied.
+    __block NSString *problem = nil;
+    NSMutableString *output = [NSMutableString string];
     @autoreleasepool {
         JSContext *context = [[JSContext alloc] init];
-        __block NSString *problem = nil;
         context.exceptionHandler = ^(JSContext *ctx, JSValue *exception) { problem = [exception toString]; };
-        NSMutableString *output = [NSMutableString string];
         JSValue *console = [JSValue valueWithNewObjectInContext:context];
         console[@"log"] = ^(JSValue *value) { [output appendFormat:@"%@\n", [value toString]]; };
         context[@"console"] = console;
         [context evaluateScript:code];
-        if (problem) {
-            *error = problem;
-            return nil;
-        }
-        return output;
     }
+    if (problem) {
+        *error = problem;
+        return nil;
+    }
+    return output;
 }
 
 #pragma mark - The _pullclip module
@@ -61,11 +62,17 @@ static PyObject *create_module(void) { return PyModule_Create(&module); }
 
 #pragma mark - Python
 
-static PyStatus add_path(PyConfig *config, NSString *path) {
-    wchar_t *wide = Py_DecodeLocale(path.UTF8String, NULL);
-    PyStatus status = PyWideStringList_Append(&config->module_search_paths, wide);
-    PyMem_RawFree(wide);
-    return status;
+/// The current Python error as text, and clears it.
+static NSString *take_error(void) {
+    PyObject *error = PyErr_GetRaisedException();
+    if (!error) return nil;
+    PyObject *described = PyObject_Repr(error);
+    const char *text = described ? PyUnicode_AsUTF8(described) : NULL;
+    NSString *result = (text ? [NSString stringWithUTF8String:text] : nil) ?: @"unknown error";
+    Py_XDECREF(described);
+    Py_DECREF(error);
+    PyErr_Clear();
+    return result;
 }
 
 NSString *PCPythonStart(NSString *home, NSArray<NSString *> *paths, NSString *cache) {
@@ -85,13 +92,17 @@ NSString *PCPythonStart(NSString *home, NSArray<NSString *> *paths, NSString *ca
     config.write_bytecode = 1;
     status = PyConfig_SetBytesString(&config, &config.home, home.UTF8String);
     if (!PyStatus_Exception(status)) status = PyConfig_SetBytesString(&config, &config.pycache_prefix, cache.UTF8String);
-    if (!PyStatus_Exception(status)) status = PyConfig_Read(&config);
-    for (NSString *path in paths) {
-        if (!PyStatus_Exception(status)) status = add_path(&config, path);
-    }
     if (!PyStatus_Exception(status)) status = Py_InitializeFromConfig(&config);
     PyConfig_Clear(&config);
     if (PyStatus_Exception(status)) return @(status.err_msg ?: "Python didn't start");
+    // Added now, because starting works out the path anew and drops what was added before.
+    PyObject *search = PySys_GetObject("path");
+    for (NSString *path in paths) {
+        PyObject *text = PyUnicode_FromString(path.UTF8String);
+        if (search && text) PyList_Append(search, text);
+        Py_XDECREF(text);
+    }
+    PyErr_Clear();
     // Let go of Python's lock, so other threads can take it.
     PyEval_SaveThread();
     return nil;
@@ -104,14 +115,16 @@ NSString *PCPythonCall(NSString *request) {
     PyObject *result = bridge ? PyObject_CallMethod(bridge, "call", "s", request.UTF8String) : NULL;
     const char *text = result ? PyUnicode_AsUTF8(result) : NULL;
     if (text) answer = [NSString stringWithUTF8String:text];
-    if (PyErr_Occurred()) {
-        PyErr_Print();
-        PyErr_Clear();
+    NSString *problem = take_error();
+    if (!answer) {
+        NSDictionary *failure = @{@"error": [@"Python: " stringByAppendingString:problem ?: @"no answer"], @"kind": @"failed"};
+        NSData *json = [NSJSONSerialization dataWithJSONObject:failure options:0 error:nil];
+        answer = [[NSString alloc] initWithData:json encoding:NSUTF8StringEncoding];
     }
     Py_XDECREF(result);
     Py_XDECREF(bridge);
     PyGILState_Release(gil);
-    return answer ?: @"{\"error\": \"Python failed\", \"kind\": \"failed\"}";
+    return answer;
 }
 
 #pragma mark - MP3
