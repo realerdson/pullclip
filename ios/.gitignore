@@ -1,0 +1,9 @@
+# Made by scripts/prepare.sh and xcodegen
+/vendor/
+/PullClip.xcodeproj/
+/App/Info.plist
+/ShareExtension/Info.plist
+/build/
+.build/
+.swiftpm/
+DerivedData/

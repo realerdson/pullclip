@@ -1,0 +1,92 @@
+# Builds and tests the iPhone app (ios/). The Android app isn't touched.
+name: iPhone app
+on:
+  push:
+    branches: [ios-app]
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: ios
+    shell: bash
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    container: swift:6.1
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path Core
+
+  test:
+    # Side by side: the tests inside the app, and the walk through its screens.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Intel Macs are slower, but GitHub often has no Apple-silicon ones free.
+          - { tests: PullClipTests, mac: macos-26-intel }
+          - { tests: PullClipUITests, mac: macos-15-intel }
+          - { tests: PullClipUITests, mac: macos-26-intel }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: ios/vendor/downloads, key: "vendor-${{ hashFiles('ios/scripts/prepare.sh') }}" }
+      - name: Newest Xcode 26, tools and libraries
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
+          brew install --quiet xcodegen && scripts/prepare.sh
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project PullClip.xcodeproj -scheme PullClip -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build ARCHS=$(uname -m) COMPILER_INDEX_STORE_ENABLE=NO > build.log 2>&1 || { scripts/ci_report.sh "Simulator build" build.log; exit 1; }
+      - name: Test
+        run: |
+          set -o pipefail
+          status=0
+          mkdir -p "$RUNNER_TEMP/shots"
+          DEVICE=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone 1[67][^(]*\([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl bootstatus "$DEVICE" -b
+          TEST_RUNNER_SCREENSHOTS="$RUNNER_TEMP/shots" xcodebuild test-without-building -project PullClip.xcodeproj -scheme PullClip \
+            -destination "id=$DEVICE" -only-testing:${{ matrix.tests }} -derivedDataPath build -resultBundlePath build/result.xcresult > test.log 2>&1 || status=$?
+          scripts/ci_report.sh "${{ matrix.tests }}" test.log
+          xcrun simctl list devices booted
+          exit $status
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.tests == 'PullClipUITests'
+        with:
+          name: "screenshots-${{ matrix.mac }}"
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: "logs-${{ matrix.tests }}-${{ matrix.mac }}", path: "ios/*.log", if-no-files-found: ignore }
+
+  ipa:
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: ios/vendor/downloads, key: "vendor-${{ hashFiles('ios/scripts/prepare.sh') }}" }
+      - name: Newest Xcode 26, tools and libraries
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
+          brew install --quiet xcodegen && scripts/prepare.sh
+      - name: Build for iPhone, unsigned
+        run: |
+          set -o pipefail
+          xcodebuild build -project PullClip.xcodeproj -scheme PullClip -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO > ipa.log 2>&1 || { scripts/ci_report.sh "iPhone build" ipa.log; exit 1; }
+          mkdir -p out/Payload
+          cp -R build/Build/Products/Release-iphoneos/PullClip.app out/Payload/
+          (cd out && zip -qry PullClip.ipa Payload)
+          { ls -lh out/PullClip.ipa; ls out/Payload/PullClip.app out/Payload/PullClip.app/Frameworks | head -60; du -sh out/Payload/PullClip.app/*  | sort -h | tail -8; } > ipa.log
+          { echo '### PullClip.ipa'; echo '```'; cat ipa.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          sed -i '' 's/^/LIVE /' ipa.log && scripts/ci_report.sh "PullClip.ipa" ipa.log
+      - uses: actions/upload-artifact@v4
+        with: { name: PullClip-ipa, path: ios/out/PullClip.ipa }
